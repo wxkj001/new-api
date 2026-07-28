@@ -117,6 +117,14 @@ func InitOptionMap() {
 	common.OptionMap["WaffoPancakeMinTopUp"] = strconv.Itoa(setting.WaffoPancakeMinTopUp)
 	common.OptionMap["WaffoPancakeStoreID"] = setting.WaffoPancakeStoreID
 	common.OptionMap["WaffoPancakeProductID"] = setting.WaffoPancakeProductID
+	common.OptionMap["XunhupayEnabled"] = strconv.FormatBool(setting.XunhupayEnabled)
+	common.OptionMap["XunhupayAppId"] = setting.XunhupayAppId
+	common.OptionMap["XunhupayAppSecret"] = setting.XunhupayAppSecret
+	common.OptionMap["XunhupayApiAddress"] = setting.XunhupayApiAddress
+	common.OptionMap["XunhupayNotifyUrl"] = setting.XunhupayNotifyUrl
+	common.OptionMap["XunhupayReturnUrl"] = setting.XunhupayReturnUrl
+	common.OptionMap["XunhupayUnitPrice"] = strconv.FormatFloat(setting.XunhupayUnitPrice, 'f', -1, 64)
+	common.OptionMap["XunhupayMinTopUp"] = strconv.Itoa(setting.XunhupayMinTopUp)
 	common.OptionMap["TopupGroupRatio"] = common.TopupGroupRatio2JSONString()
 	common.OptionMap["Chats"] = setting.Chats2JsonString()
 	common.OptionMap["AutoGroups"] = setting.AutoGroups2JsonString()
@@ -500,6 +508,22 @@ func updateOptionMap(key string, value string) (err error) {
 		setting.WaffoPancakeUnitPrice, _ = strconv.ParseFloat(value, 64)
 	case "WaffoPancakeMinTopUp":
 		setting.WaffoPancakeMinTopUp, _ = strconv.Atoi(value)
+	case "XunhupayEnabled":
+		setting.XunhupayEnabled = value == "true"
+	case "XunhupayAppId":
+		setting.XunhupayAppId = value
+	case "XunhupayAppSecret":
+		setting.XunhupayAppSecret = value
+	case "XunhupayApiAddress":
+		setting.XunhupayApiAddress = value
+	case "XunhupayNotifyUrl":
+		setting.XunhupayNotifyUrl = value
+	case "XunhupayReturnUrl":
+		setting.XunhupayReturnUrl = value
+	case "XunhupayUnitPrice":
+		setting.XunhupayUnitPrice, _ = strconv.ParseFloat(value, 64)
+	case "XunhupayMinTopUp":
+		setting.XunhupayMinTopUp, _ = strconv.Atoi(value)
 	case "TopupGroupRatio":
 		err = common.UpdateTopupGroupRatioByJSONString(value)
 	case "GitHubClientId":

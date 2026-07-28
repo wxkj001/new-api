@@ -1,6 +1,83 @@
 {
   "schema_version": 2,
-  "active_work_id": null,
+  "active_work_id": "xunhupay-payment-gateway-2651a0e2",
+  "works": {
+    "xunhupay-payment-gateway-01255dec": {
+      "work_id": "xunhupay-payment-gateway-01255dec",
+      "active_plan": "C:\\Users\\Administrator\\app\\new-api\\.omo\\plans\\xunhupay-payment-gateway.md",
+      "plan_name": "xunhupay-payment-gateway",
+      "status": "active",
+      "started_at": "2026-07-28T08:17:59.995Z",
+      "updated_at": "2026-07-28T08:17:59.995Z",
+      "session_ids": [
+        "opencode:ses_05843f9acffeSiY3DMjncn1L9f"
+      ],
+      "session_origins": {
+        "opencode:ses_05843f9acffeSiY3DMjncn1L9f": "direct"
+      },
+      "agent": "atlas",
+      "task_sessions": {}
+    },
+    "xunhupay-payment-gateway-2651a0e2": {
+      "work_id": "xunhupay-payment-gateway-2651a0e2",
+      "active_plan": "C:\\Users\\Administrator\\app\\new-api\\.omo\\plans\\xunhupay-payment-gateway.md",
+      "plan_name": "xunhupay-payment-gateway",
+      "status": "completed",
+      "started_at": "2026-07-28T08:18:00.023Z",
+      "updated_at": "2026-07-28T08:53:11.612Z",
+      "session_ids": [
+        "opencode:ses_05843f9acffeSiY3DMjncn1L9f"
+      ],
+      "session_origins": {
+        "opencode:ses_05843f9acffeSiY3DMjncn1L9f": "direct"
+      },
+      "agent": "atlas",
+      "task_sessions": {
+        "todo:7": {
+          "task_key": "todo:7",
+          "task_label": "7",
+          "task_title": "Register routes in router/api-router.go and expose Xunhupay metadata in controller/topup.go GetTopUpInfo",
+          "session_id": "opencode:ses_058283249ffe4yXoqiUZ0VZ7Em",
+          "agent": "Sisyphus-Junior",
+          "category": "visual-engineering",
+          "started_at": "2026-07-28T08:27:22.329Z",
+          "status": "completed",
+          "updated_at": "2026-07-28T08:46:58.758Z",
+          "ended_at": "2026-07-28T08:46:58.758Z",
+          "elapsed_ms": 1176429
+        }
+      },
+      "ended_at": "2026-07-28T08:53:11.612Z",
+      "elapsed_ms": 2111589
+    }
+  },
+  "active_plan": "C:\\Users\\Administrator\\app\\new-api\\.omo\\plans\\xunhupay-payment-gateway.md",
+  "started_at": "2026-07-28T08:18:00.023Z",
   "status": "completed",
-  "completed_at": "2026-07-10T08:45:00Z"
+  "updated_at": "2026-07-28T08:53:11.612Z",
+  "session_ids": [
+    "opencode:ses_05843f9acffeSiY3DMjncn1L9f"
+  ],
+  "session_origins": {
+    "opencode:ses_05843f9acffeSiY3DMjncn1L9f": "direct"
+  },
+  "plan_name": "xunhupay-payment-gateway",
+  "task_sessions": {
+    "todo:7": {
+      "task_key": "todo:7",
+      "task_label": "7",
+      "task_title": "Register routes in router/api-router.go and expose Xunhupay metadata in controller/topup.go GetTopUpInfo",
+      "session_id": "opencode:ses_058283249ffe4yXoqiUZ0VZ7Em",
+      "agent": "Sisyphus-Junior",
+      "category": "visual-engineering",
+      "started_at": "2026-07-28T08:27:22.329Z",
+      "status": "completed",
+      "updated_at": "2026-07-28T08:46:58.758Z",
+      "ended_at": "2026-07-28T08:46:58.758Z",
+      "elapsed_ms": 1176429
+    }
+  },
+  "agent": "atlas",
+  "ended_at": "2026-07-28T08:53:11.612Z",
+  "elapsed_ms": 2111589
 }

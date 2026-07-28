@@ -42,6 +42,10 @@ describe('payment amount routing', () => {
         calls.push('pancake')
         return { success: true, data: '4' }
       },
+      xunhupay: async () => {
+        calls.push('xunhupay')
+        return { success: true, data: '1' }
+      },
     })
 
     assert.equal(amount, 18.75)

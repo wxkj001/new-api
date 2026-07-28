@@ -41,6 +41,7 @@ import {
   useCreemPayment,
   useWaffoPayment,
   useWaffoPancakePayment,
+  useXunhupayPayment,
 } from './hooks'
 import {
   getDefaultPaymentType,
@@ -109,6 +110,8 @@ export function Wallet(props: WalletProps) {
   const { processing: waffoProcessing, processWaffoPayment } = useWaffoPayment()
   const { processing: pancakeProcessing, processWaffoPancakePayment } =
     useWaffoPancakePayment()
+  const { processing: xunhupayProcessing, processXunhupayPayment } =
+    useXunhupayPayment()
 
   // Fetch and refresh user data
   const fetchUser = useCallback(async () => {
@@ -203,6 +206,7 @@ export function Wallet(props: WalletProps) {
         regular: processPayment,
         waffo: processWaffoPayment,
         waffoPancake: processWaffoPancakePayment,
+        xunhupay: processXunhupayPayment,
       }
     )
 
@@ -271,6 +275,21 @@ export function Wallet(props: WalletProps) {
     }
   }
 
+  const handleXunhupaySelect = async () => {
+    setSelectedPaymentMethod({
+      name: '虎皮椒',
+      type: PAYMENT_TYPES.XUNHUPAY,
+    })
+    setPaymentLoading(PAYMENT_TYPES.XUNHUPAY)
+
+    try {
+      await calculatePaymentAmount(topupAmount, PAYMENT_TYPES.XUNHUPAY)
+      setConfirmDialogOpen(true)
+    } finally {
+      setPaymentLoading(null)
+    }
+  }
+
   // Get discount rate for current topup amount
   const getDiscountRate = useCallback(() => {
     return topupInfo?.discount?.[topupAmount] || DEFAULT_DISCOUNT_RATE
@@ -329,6 +348,9 @@ export function Wallet(props: WalletProps) {
                   enableWaffoPancakeTopup={
                     topupInfo?.enable_waffo_pancake_topup
                   }
+                  enableXunhupayTopup={topupInfo?.enable_xunhupay_topup}
+                  xunhupayMinTopup={topupInfo?.xunhupay_min_topup}
+                  onXunhupaySelect={handleXunhupaySelect}
                 />
               </div>
 
@@ -362,7 +384,7 @@ export function Wallet(props: WalletProps) {
         paymentAmount={paymentAmount}
         paymentMethod={selectedPaymentMethod}
         calculating={calculating}
-        processing={processing || waffoProcessing || pancakeProcessing}
+        processing={processing || waffoProcessing || pancakeProcessing || xunhupayProcessing}
         discountRate={getDiscountRate()}
         usdExchangeRate={effectiveUsdExchangeRate}
       />

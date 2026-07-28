@@ -81,6 +81,9 @@ interface RechargeFormCardProps {
   waffoMinTopup?: number
   onWaffoMethodSelect?: (method: WaffoPayMethod, index: number) => void
   enableWaffoPancakeTopup?: boolean
+  enableXunhupayTopup?: boolean
+  xunhupayMinTopup?: number
+  onXunhupaySelect?: () => void
 }
 
 export function RechargeFormCard({
@@ -111,6 +114,9 @@ export function RechargeFormCard({
   waffoMinTopup,
   onWaffoMethodSelect,
   enableWaffoPancakeTopup,
+  enableXunhupayTopup,
+  xunhupayMinTopup,
+  onXunhupaySelect,
 }: RechargeFormCardProps) {
   const { t } = useTranslation()
   const [localAmount, setLocalAmount] = useState(topupAmount.toString())
@@ -134,7 +140,8 @@ export function RechargeFormCard({
     topupInfo?.enable_online_topup ||
     topupInfo?.enable_stripe_topup ||
     enableWaffoTopup ||
-    enableWaffoPancakeTopup
+    enableWaffoPancakeTopup ||
+    enableXunhupayTopup
   const hasAnyTopup = hasConfigurableTopup || enableCreemTopup
   const hasStandardPaymentMethods =
     Array.isArray(topupInfo?.pay_methods) && topupInfo.pay_methods.length > 0
@@ -474,6 +481,69 @@ export function RechargeFormCard({
                     </div>
                   </div>
                 )}
+              {enableXunhupayTopup && onXunhupaySelect && (
+                <div className='space-y-2.5 sm:space-y-3'>
+                  <Label className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
+                    {t('Xunhupay Payment')}
+                  </Label>
+                  <div className='grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-3'>
+                    {(() => {
+                      const xunhupayMin = xunhupayMinTopup || 0
+                      const belowMin = xunhupayMin > topupAmount
+                      const disabledReason = belowMin
+                        ? t('Minimum topup amount: {{amount}}', {
+                            amount: xunhupayMin,
+                          })
+                        : undefined
+                      const disabledLabel = belowMin
+                        ? `${t('Minimum:')} ${xunhupayMin}`
+                        : undefined
+
+                      const button = (
+                        <Button
+                          variant='outline'
+                          onClick={onXunhupaySelect}
+                          disabled={belowMin || !!paymentLoading}
+                          title={disabledReason}
+                          aria-label={
+                            disabledReason
+                              ? `虎皮椒. ${disabledReason}`
+                              : '虎皮椒'
+                          }
+                          className='min-h-14 min-w-0 justify-start gap-2 rounded-lg px-3 py-2 text-left'
+                        >
+                          {paymentLoading === 'xunhupay' ? (
+                            <Loader2 className='h-4 w-4 animate-spin' />
+                          ) : (
+                            getPaymentIcon('xunhupay')
+                          )}
+                          <span className='flex min-w-0 flex-col items-start gap-0.5'>
+                            <span className='max-w-full truncate'>
+                              {t('虎皮椒')}
+                            </span>
+                            {disabledLabel && (
+                              <span className='text-muted-foreground max-w-full truncate text-[11px] leading-4 font-normal'>
+                                {disabledLabel}
+                              </span>
+                            )}
+                          </span>
+                        </Button>
+                      )
+
+                      return belowMin ? (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger render={button} />
+                            <TooltipContent>{disabledReason}</TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      ) : (
+                        button
+                      )
+                    })()}
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>

@@ -142,6 +142,23 @@ func TestWaffoPancakeWebhookEnabledRequiresTopUpAndWebhookConfig(t *testing.T) {
 	require.False(t, isWaffoPancakeWebhookEnabled())
 }
 
+func TestXunhupayWebhookEnabledRequiresConfig(t *testing.T) {
+	originalAppId := setting.XunhupayAppId
+	originalAppSecret := setting.XunhupayAppSecret
+	t.Cleanup(func() {
+		setting.XunhupayAppId = originalAppId
+		setting.XunhupayAppSecret = originalAppSecret
+	})
+
+	setting.XunhupayAppId = ""
+	setting.XunhupayAppSecret = ""
+	require.False(t, isXunhupayWebhookConfigured())
+
+	setting.XunhupayAppId = "app_id_123"
+	setting.XunhupayAppSecret = "app_secret_123"
+	require.True(t, isXunhupayWebhookConfigured())
+}
+
 func TestEpayWebhookEnabledRequiresTopUpAndWebhookConfig(t *testing.T) {
 	confirmPaymentComplianceForTest(t)
 	originalPayAddress := operation_setting.PayAddress

@@ -39,6 +39,8 @@ import type {
   WaffoPaymentResponse,
   WaffoPancakePaymentRequest,
   WaffoPancakePaymentResponse,
+  XunhupayPaymentRequest,
+  XunhupayPaymentResponse,
 } from './types'
 
 // ============================================================================
@@ -176,6 +178,30 @@ export async function requestWaffoPancakePayment(
   request: WaffoPancakePaymentRequest
 ): Promise<WaffoPancakePaymentResponse> {
   const res = await api.post('/api/user/waffo-pancake/pay', request, {
+    skipBusinessError: true,
+  } as Record<string, unknown>)
+  return res.data
+}
+
+/**
+ * Calculate payment amount for Xunhupay payment
+ */
+export async function calculateXunhupayAmount(
+  request: AmountRequest
+): Promise<AmountResponse> {
+  const res = await api.post('/api/user/xunhupay/amount', request, {
+    skipBusinessError: true,
+  } as Record<string, unknown>)
+  return res.data
+}
+
+/**
+ * Request Xunhupay payment
+ */
+export async function requestXunhupayPayment(
+  request: XunhupayPaymentRequest
+): Promise<XunhupayPaymentResponse> {
+  const res = await api.post('/api/user/xunhupay/pay', request, {
     skipBusinessError: true,
   } as Record<string, unknown>)
   return res.data

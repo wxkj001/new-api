@@ -61,6 +61,14 @@ export type WaffoPancakePaymentResponse = ApiResponse<
 >
 
 /**
+ * Xunhupay payment response
+ */
+export type XunhupayPaymentResponse = ApiResponse<{
+  url: string
+  trade_no: string
+}>
+
+/**
  * Creem product configuration
  */
 export interface CreemProduct {
@@ -150,6 +158,10 @@ export interface TopupInfo {
   enable_waffo_pancake_topup?: boolean
   /** Minimum topup amount for Waffo Pancake */
   waffo_pancake_min_topup?: number
+  /** Whether Xunhupay topup is enabled */
+  enable_xunhupay_topup?: boolean
+  /** Minimum topup amount for Xunhupay */
+  xunhupay_min_topup?: number
   /** Whether redemption code usage is enabled */
   enable_redemption?: boolean
   /** Whether compliance confirmation has been completed */
@@ -200,6 +212,14 @@ export interface WaffoPaymentRequest {
  * Waffo Pancake payment request parameters
  */
 export interface WaffoPancakePaymentRequest {
+  /** Topup amount */
+  amount: number
+}
+
+/**
+ * Xunhupay payment request parameters
+ */
+export interface XunhupayPaymentRequest {
   /** Topup amount */
   amount: number
 }

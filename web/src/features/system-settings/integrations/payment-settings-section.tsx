@@ -176,6 +176,14 @@ const paymentSchema = z.object({
   WaffoPancakeMerchantID: z.string(),
   WaffoPancakePrivateKey: z.string(),
   WaffoPancakeReturnURL: z.string(),
+  XunhupayEnabled: z.boolean(),
+  XunhupayAppId: z.string(),
+  XunhupayAppSecret: z.string(),
+  XunhupayApiAddress: z.string(),
+  XunhupayNotifyUrl: z.string(),
+  XunhupayReturnUrl: z.string(),
+  XunhupayUnitPrice: z.coerce.number().min(0),
+  XunhupayMinTopUp: z.coerce.number().min(1),
 })
 
 type PaymentFormValues = z.infer<typeof paymentSchema>
@@ -457,6 +465,14 @@ export function PaymentSettingsSection({
       WaffoPancakeReturnURL: removeTrailingSlash(
         values.WaffoPancakeReturnURL.trim()
       ),
+      XunhupayAppId: values.XunhupayAppId.trim(),
+      XunhupayAppSecret: values.XunhupayAppSecret.trim(),
+      XunhupayApiAddress: removeTrailingSlash(values.XunhupayApiAddress),
+      XunhupayNotifyUrl: values.XunhupayNotifyUrl.trim(),
+      XunhupayReturnUrl: values.XunhupayReturnUrl.trim(),
+      XunhupayEnabled: values.XunhupayEnabled,
+      XunhupayUnitPrice: values.XunhupayUnitPrice,
+      XunhupayMinTopUp: values.XunhupayMinTopUp,
     }
 
     const initial = {
@@ -504,6 +520,16 @@ export function PaymentSettingsSection({
       WaffoPancakeReturnURL: removeTrailingSlash(
         initialRef.current.WaffoPancakeReturnURL.trim()
       ),
+      XunhupayAppId: initialRef.current.XunhupayAppId.trim(),
+      XunhupayAppSecret: initialRef.current.XunhupayAppSecret.trim(),
+      XunhupayApiAddress: removeTrailingSlash(
+        initialRef.current.XunhupayApiAddress
+      ),
+      XunhupayNotifyUrl: initialRef.current.XunhupayNotifyUrl.trim(),
+      XunhupayReturnUrl: initialRef.current.XunhupayReturnUrl.trim(),
+      XunhupayEnabled: initialRef.current.XunhupayEnabled,
+      XunhupayUnitPrice: initialRef.current.XunhupayUnitPrice,
+      XunhupayMinTopUp: initialRef.current.XunhupayMinTopUp,
     }
 
     const updates: Array<{ key: string; value: string | number | boolean }> = []
@@ -708,6 +734,65 @@ export function PaymentSettingsSection({
       waffoPancakeSelection.storeID !== waffoPancakeSavedBinding.storeID ||
       waffoPancakeSelection.productID !== waffoPancakeSavedBinding.productID
 
+    if (
+      sanitized.XunhupayAppId &&
+      sanitized.XunhupayAppId !== initial.XunhupayAppId
+    ) {
+      updates.push({ key: 'XunhupayAppId', value: sanitized.XunhupayAppId })
+    }
+
+    if (
+      sanitized.XunhupayAppSecret &&
+      sanitized.XunhupayAppSecret !== initial.XunhupayAppSecret
+    ) {
+      updates.push({
+        key: 'XunhupayAppSecret',
+        value: sanitized.XunhupayAppSecret,
+      })
+    }
+
+    if (sanitized.XunhupayApiAddress !== initial.XunhupayApiAddress) {
+      updates.push({
+        key: 'XunhupayApiAddress',
+        value: sanitized.XunhupayApiAddress,
+      })
+    }
+
+    if (sanitized.XunhupayNotifyUrl !== initial.XunhupayNotifyUrl) {
+      updates.push({
+        key: 'XunhupayNotifyUrl',
+        value: sanitized.XunhupayNotifyUrl,
+      })
+    }
+
+    if (sanitized.XunhupayReturnUrl !== initial.XunhupayReturnUrl) {
+      updates.push({
+        key: 'XunhupayReturnUrl',
+        value: sanitized.XunhupayReturnUrl,
+      })
+    }
+
+    if (sanitized.XunhupayEnabled !== initial.XunhupayEnabled) {
+      updates.push({
+        key: 'XunhupayEnabled',
+        value: sanitized.XunhupayEnabled,
+      })
+    }
+
+    if (sanitized.XunhupayUnitPrice !== initial.XunhupayUnitPrice) {
+      updates.push({
+        key: 'XunhupayUnitPrice',
+        value: sanitized.XunhupayUnitPrice,
+      })
+    }
+
+    if (sanitized.XunhupayMinTopUp !== initial.XunhupayMinTopUp) {
+      updates.push({
+        key: 'XunhupayMinTopUp',
+        value: sanitized.XunhupayMinTopUp,
+      })
+    }
+
     if (updates.length === 0 && !hasWaffoPancakeChanges) {
       toast.info(t('No changes to save'))
       return
@@ -877,13 +962,14 @@ export function PaymentSettingsSection({
           />
           <Tabs defaultValue='general' className='min-w-0'>
             <div className='overflow-x-auto pb-1'>
-              <TabsList className='grid min-w-[44rem] grid-cols-6'>
+              <TabsList className='grid min-w-[44rem] grid-cols-7'>
                 <TabsTrigger value='general'>{t('General')}</TabsTrigger>
                 <TabsTrigger value='epay'>Epay</TabsTrigger>
                 <TabsTrigger value='stripe'>{t('Stripe')}</TabsTrigger>
                 <TabsTrigger value='creem'>Creem</TabsTrigger>
                 <TabsTrigger value='waffo-pancake'>Waffo Pancake</TabsTrigger>
                 <TabsTrigger value='waffo'>Waffo</TabsTrigger>
+                <TabsTrigger value='xunhupay'>{t('虎皮椒 (Xunhupay)')}</TabsTrigger>
               </TabsList>
             </div>
 
@@ -1625,6 +1711,221 @@ export function PaymentSettingsSection({
                 payMethods={waffoPayMethods}
                 onPayMethodsChange={setWaffoPayMethods}
               />
+            </TabsContent>
+
+            <TabsContent value='xunhupay' className={paymentTabContentClassName}>
+              <div className='space-y-4'>
+                <div>
+                  <h3 className='text-lg font-medium'>
+                    {t('虎皮椒 (Xunhupay)')}
+                  </h3>
+                  <p className='text-muted-foreground text-sm'>
+                    {t('Configuration for Xunhupay payment integration.')}
+                  </p>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name='XunhupayEnabled'
+                  render={({ field }) => (
+                    <SettingsSwitchItem>
+                      <SettingsSwitchContent>
+                        <FormLabel>{t('Enable Xunhupay')}</FormLabel>
+                        <FormDescription>
+                          {t('Enable Xunhupay as a payment gateway')}
+                        </FormDescription>
+                      </SettingsSwitchContent>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </SettingsSwitchItem>
+                  )}
+                />
+
+                <div className='grid gap-6 md:grid-cols-2'>
+                  <FormField
+                    control={form.control}
+                    name='XunhupayAppId'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('App ID')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type='password'
+                            placeholder={t('Enter Xunhupay App ID')}
+                            autoComplete='new-password'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('Xunhupay App ID (leave blank unless updating)')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='XunhupayAppSecret'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('App Secret')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type='password'
+                            placeholder={t('Enter Xunhupay App Secret')}
+                            autoComplete='new-password'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t(
+                            'Xunhupay App Secret (leave blank unless updating)'
+                          )}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name='XunhupayApiAddress'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Gateway API Address')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={t('https://api.xunhupay.com')}
+                          {...field}
+                          onChange={(event) =>
+                            field.onChange(event.target.value)
+                          }
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        {t('Xunhupay API gateway endpoint')}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className='grid gap-6 md:grid-cols-2'>
+                  <FormField
+                    control={form.control}
+                    name='XunhupayUnitPrice'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {t('Unit price (local currency / USD)')}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type='number'
+                            step='0.01'
+                            min={0}
+                            {...safeNumberFieldProps(field)}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('e.g., 8 means 8 local currency per USD')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='XunhupayMinTopUp'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Minimum top-up (USD)')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type='number'
+                            step='0.01'
+                            min={1}
+                            {...safeNumberFieldProps(field)}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('Minimum recharge amount in USD')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className='grid gap-6 md:grid-cols-2'>
+                  <FormField
+                    control={form.control}
+                    name='XunhupayNotifyUrl'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Notify URL Override')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={t(
+                              'https://your-domain.com/api/xunhupay/notify'
+                            )}
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t(
+                            'Override the default notify URL (leave blank to use default)'
+                          )}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='XunhupayReturnUrl'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Return URL Override')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={t(
+                              'https://your-domain.com/payment/return'
+                            )}
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t(
+                            'Override the default return URL (leave blank to use default)'
+                          )}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
             </TabsContent>
           </Tabs>
         </SettingsForm>

@@ -156,6 +156,14 @@ const BILLING_SECTIONS = [
           CreemWebhookSecret: settings.CreemWebhookSecret,
           CreemTestMode: settings.CreemTestMode,
           CreemProducts: settings.CreemProducts,
+          XunhupayEnabled: settings.XunhupayEnabled === true,
+          XunhupayAppId: settings.XunhupayAppId ?? '',
+          XunhupayAppSecret: settings.XunhupayAppSecret ?? '',
+          XunhupayApiAddress: settings.XunhupayApiAddress ?? '',
+          XunhupayNotifyUrl: settings.XunhupayNotifyUrl ?? '',
+          XunhupayReturnUrl: settings.XunhupayReturnUrl ?? '',
+          XunhupayUnitPrice: Number(settings.XunhupayUnitPrice) || 1,
+          XunhupayMinTopUp: Number(settings.XunhupayMinTopUp) || 1,
         }}
         waffoDefaultValues={{
           WaffoEnabled: settings.WaffoEnabled ?? false,

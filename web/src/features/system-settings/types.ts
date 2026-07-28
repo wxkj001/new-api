@@ -332,6 +332,14 @@ export type BillingSettings = {
   // section (saved via /api/option/waffo-pancake/save).
   WaffoPancakeStoreID: string
   WaffoPancakeProductID: string
+  XunhupayEnabled: boolean
+  XunhupayAppId: string
+  XunhupayAppSecret: string
+  XunhupayApiAddress: string
+  XunhupayNotifyUrl: string
+  XunhupayReturnUrl: string
+  XunhupayUnitPrice: number
+  XunhupayMinTopUp: number
   'checkin_setting.enabled': boolean
   'checkin_setting.min_quota': number
   'checkin_setting.max_quota': number

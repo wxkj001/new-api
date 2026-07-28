@@ -108,3 +108,23 @@ func isEpayWebhookConfigured() bool {
 func isEpayWebhookEnabled() bool {
 	return isEpayTopUpEnabled()
 }
+
+func isXunhupayTopUpEnabled() bool {
+	if !isPaymentComplianceConfirmed() {
+		return false
+	}
+	if !setting.XunhupayEnabled {
+		return false
+	}
+
+	return isXunhupayWebhookConfigured()
+}
+
+func isXunhupayWebhookConfigured() bool {
+	return strings.TrimSpace(setting.XunhupayAppId) != "" &&
+		strings.TrimSpace(setting.XunhupayAppSecret) != ""
+}
+
+func isXunhupayWebhookEnabled() bool {
+	return isXunhupayTopUpEnabled()
+}

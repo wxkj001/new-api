@@ -71,6 +71,7 @@ func SetApiRouter(router *gin.Engine) {
 		// Aifadian payment webhook
 		apiRouter.POST("/aifadian/webhook", anonymousRequestBodyLimit, controller.AifadianWebhook)
 		apiRouter.GET("/aifadian/webhook", controller.AifadianWebhook)
+		apiRouter.POST("/xunhupay/webhook", anonymousRequestBodyLimit, controller.XunhupayWebhook)
 
 		// Universal secure verification routes
 		apiRouter.POST("/verify", middleware.UserAuth(), middleware.CriticalRateLimit(), middleware.DisableCache(), controller.UniversalVerify)
@@ -121,6 +122,8 @@ func SetApiRouter(router *gin.Engine) {
 				selfRoute.POST("/waffo/pay", middleware.CriticalRateLimit(), controller.RequestWaffoPay)
 				selfRoute.POST("/waffo-pancake/amount", controller.RequestWaffoPancakeAmount)
 				selfRoute.POST("/waffo-pancake/pay", middleware.CriticalRateLimit(), controller.RequestWaffoPancakePay)
+			selfRoute.POST("/xunhupay/amount", controller.RequestXunhupayAmount)
+			selfRoute.POST("/xunhupay/pay", middleware.CriticalRateLimit(), controller.RequestXunhupayPay)
 				selfRoute.POST("/aff_transfer", controller.TransferAffQuota)
 				selfRoute.PUT("/setting", controller.UpdateUserSetting)
 
