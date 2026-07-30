@@ -335,11 +335,11 @@ export type BillingSettings = {
   XunhupayEnabled: boolean
   XunhupayAppId: string
   XunhupayAppSecret: string
+  XunhupayAlipayAppId: string
+  XunhupayAlipayAppSecret: string
   XunhupayApiAddress: string
   XunhupayNotifyUrl: string
   XunhupayReturnUrl: string
-  XunhupayUnitPrice: number
-  XunhupayMinTopUp: number
   'checkin_setting.enabled': boolean
   'checkin_setting.min_quota': number
   'checkin_setting.max_quota': number

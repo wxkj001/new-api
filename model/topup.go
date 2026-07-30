@@ -25,12 +25,14 @@ type TopUp struct {
 }
 
 const (
-	PaymentMethodStripe       = "stripe"
-	PaymentMethodCreem        = "creem"
-	PaymentMethodWaffo        = "waffo"
-	PaymentMethodWaffoPancake = "waffo_pancake"
-	PaymentMethodBalance      = "balance"
-	PaymentMethodXunhupay     = "xunhupay"
+	PaymentMethodStripe          = "stripe"
+	PaymentMethodCreem           = "creem"
+	PaymentMethodWaffo           = "waffo"
+	PaymentMethodWaffoPancake    = "waffo_pancake"
+	PaymentMethodBalance         = "balance"
+	PaymentMethodXunhupay        = "xunhupay"
+	PaymentMethodXunhupayAlipay  = "xunhupay_alipay"
+	PaymentMethodXunhupayWxpay   = "xunhupay_wxpay"
 )
 
 const (

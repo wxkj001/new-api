@@ -64,6 +64,8 @@ export const PAYMENT_METHOD_NAMES: Record<string, string> = {
   wxpay: 'WeChat Pay',
   waffo: 'Waffo',
   xunhupay: '虎皮椒',
+  xunhupay_alipay: '虎皮椒支付宝',
+  xunhupay_wxpay: '虎皮椒微信',
 }
 
 /**

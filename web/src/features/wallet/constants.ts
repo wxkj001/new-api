@@ -37,6 +37,8 @@ export const PAYMENT_TYPES = {
   WAFFO: 'waffo',
   WAFFO_PANCAKE: 'waffo_pancake',
   XUNHUPAY: 'xunhupay',
+  XUNHUPAY_ALIPAY: 'xunhupay_alipay',
+  XUNHUPAY_WXPAY: 'xunhupay_wxpay',
 } as const
 
 /**
@@ -55,6 +57,8 @@ export const PAYMENT_ICON_COLORS = {
   [PAYMENT_TYPES.WAFFO]: '#2563EB',
   [PAYMENT_TYPES.WAFFO_PANCAKE]: '#F97316',
   [PAYMENT_TYPES.XUNHUPAY]: '#1677FF',
+  [PAYMENT_TYPES.XUNHUPAY_ALIPAY]: '#1677FF',
+  [PAYMENT_TYPES.XUNHUPAY_WXPAY]: '#07C160',
 } as const
 
 /**

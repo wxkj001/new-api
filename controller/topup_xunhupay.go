@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
@@ -21,9 +22,24 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+// XunhupayPayRequest is the request body for Xunhupay payment.
+type XunhupayPayRequest struct {
+	Amount        int64  `json:"amount"`
+	PaymentMethod string `json:"payment_method"` // xunhupay_alipay or xunhupay_wxpay
+}
+
+// getXunhupayCredentials returns the AppID and AppSecret for the given payment method.
+func getXunhupayCredentials(paymentMethod string) (appId string, appSecret string) {
+	if paymentMethod == model.PaymentMethodXunhupayAlipay {
+		return setting.XunhupayAlipayAppId, setting.XunhupayAlipayAppSecret
+	}
+	// Default to WeChat credentials
+	return setting.XunhupayAppId, setting.XunhupayAppSecret
+}
+
 // RequestXunhupayAmount calculates the payment amount for a given top-up amount.
 func RequestXunhupayAmount(c *gin.Context) {
-	var req AmountRequest
+	var req XunhupayPayRequest
 	err := c.ShouldBindJSON(&req)
 	if err != nil {
 		c.JSON(http.StatusOK, gin.H{"message": "error", "data": "参数错误"})
@@ -74,7 +90,7 @@ func generateXunhupayHash(params map[string]string, appSecret string) string {
 
 // RequestXunhupayPay creates a payment order with Xunhupay and returns the redirect URL.
 func RequestXunhupayPay(c *gin.Context) {
-	var req AmountRequest
+	var req XunhupayPayRequest
 	err := c.ShouldBindJSON(&req)
 	if err != nil {
 		c.JSON(http.StatusOK, gin.H{"message": "error", "data": "参数错误"})
@@ -97,28 +113,41 @@ func RequestXunhupayPay(c *gin.Context) {
 		return
 	}
 
+	appId, appSecret := getXunhupayCredentials(req.PaymentMethod)
+	if appId == "" || appSecret == "" {
+		c.JSON(http.StatusOK, gin.H{"message": "error", "data": "该支付方式未配置"})
+		return
+	}
+
 	gatewayUrl := setting.XunhupayApiAddress
 	if gatewayUrl == "" {
 		gatewayUrl = "https://api.xunhupay.com/payment/do.html"
 	}
 
 	notifyUrl := service.GetCallbackAddress() + "/api/xunhupay/webhook"
+	if setting.XunhupayNotifyUrl != "" {
+		notifyUrl = strings.TrimRight(setting.XunhupayNotifyUrl, "/") + "/api/xunhupay/webhook"
+	}
 	returnUrl := paymentReturnPath("/wallet?show_history=true")
+	if setting.XunhupayReturnUrl != "" {
+		returnUrl = strings.TrimRight(setting.XunhupayReturnUrl, "/") + "/wallet?show_history=true"
+	}
 
 	tradeNo := fmt.Sprintf("XH%d%s", id, fmt.Sprintf("%s%d", common.GetRandomString(6), time.Now().Unix()))
 
 	params := map[string]string{
 		"version":        "1.1",
-		"appid":          setting.XunhupayAppId,
+		"appid":          appId,
 		"trade_order_id": tradeNo,
 		"total_fee":      fmt.Sprintf("%.2f", payMoney),
 		"title":          "Recharge " + strconv.FormatInt(req.Amount, 10),
 		"time":           strconv.FormatInt(common.GetTimestamp(), 10),
 		"notify_url":     notifyUrl,
+		"return_url":     returnUrl,
 		"nonce_str":      common.GetRandomString(16),
 	}
 
-	hash := generateXunhupayHash(params, setting.XunhupayAppSecret)
+	hash := generateXunhupayHash(params, appSecret)
 	params["hash"] = hash
 
 	jsonData, err := common.Marshal(params)
@@ -173,12 +202,18 @@ func RequestXunhupayPay(c *gin.Context) {
 		amount = dAmount.Div(dQuotaPerUnit).IntPart()
 	}
 
+	// Determine the specific payment method for the order record
+	paymentMethod := req.PaymentMethod
+	if paymentMethod == "" {
+		paymentMethod = model.PaymentMethodXunhupayWxpay
+	}
+
 	topUp := &model.TopUp{
 		UserId:          id,
 		Amount:          amount,
 		Money:           payMoney,
 		TradeNo:         tradeNo,
-		PaymentMethod:   model.PaymentMethodXunhupay,
+		PaymentMethod:   paymentMethod,
 		PaymentProvider: model.PaymentProviderXunhupay,
 		CreateTime:      time.Now().Unix(),
 		Status:          common.TopUpStatusPending,
@@ -190,10 +225,7 @@ func RequestXunhupayPay(c *gin.Context) {
 		return
 	}
 
-	logger.LogInfo(c.Request.Context(), fmt.Sprintf("虎皮椒 充值订单创建成功 user_id=%d trade_no=%s amount=%d money=%.2f url=%q", id, tradeNo, amount, payMoney, url))
-
-	// Unused but kept to match the spec: returnUrl is the return URL for the user after payment
-	_ = returnUrl
+	logger.LogInfo(c.Request.Context(), fmt.Sprintf("虎皮椒 充值订单创建成功 user_id=%d trade_no=%s amount=%d money=%.2f payment_method=%s url=%q", id, tradeNo, amount, payMoney, paymentMethod, url))
 
 	c.JSON(http.StatusOK, gin.H{"message": "success", "data": gin.H{"url": url, "trade_no": tradeNo}})
 }
@@ -224,7 +256,11 @@ func XunhupayWebhook(c *gin.Context) {
 	receivedHash := params["hash"]
 	delete(params, "hash")
 
+	// Try WeChat secret first, then Alipay secret for hash verification
 	expectedHash := generateXunhupayHash(params, setting.XunhupayAppSecret)
+	if expectedHash != receivedHash && setting.XunhupayAlipayAppSecret != "" {
+		expectedHash = generateXunhupayHash(params, setting.XunhupayAlipayAppSecret)
+	}
 	if expectedHash != receivedHash {
 		logger.LogWarn(c.Request.Context(), fmt.Sprintf("虎皮椒 webhook 验签失败 trade_order_id=%s client_ip=%s expected=%s received=%s", params["trade_order_id"], c.ClientIP(), expectedHash, receivedHash))
 		_, _ = c.Writer.Write([]byte("fail"))

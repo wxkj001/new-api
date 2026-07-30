@@ -94,17 +94,21 @@ export function isWaffoPancakePayment(paymentType: string): boolean {
 }
 
 /**
- * Check if payment method is Xunhupay
+ * Check if payment method is Xunhupay (any variant)
  */
 export function isXunhupayPayment(paymentType: string): boolean {
-  return paymentType === PAYMENT_TYPES.XUNHUPAY
+  return (
+    paymentType === PAYMENT_TYPES.XUNHUPAY ||
+    paymentType === PAYMENT_TYPES.XUNHUPAY_ALIPAY ||
+    paymentType === PAYMENT_TYPES.XUNHUPAY_WXPAY
+  )
 }
 
 export interface PaymentProcessors {
   regular: (topupAmount: number, paymentType: string) => Promise<boolean>
   waffo: (topupAmount: number, payMethodIndex: number) => Promise<boolean>
   waffoPancake: (topupAmount: number) => Promise<boolean>
-  xunhupay: (topupAmount: number) => Promise<boolean>
+  xunhupay: (topupAmount: number, paymentMethod: string) => Promise<boolean>
 }
 
 export async function dispatchSelectedPayment(
@@ -125,7 +129,7 @@ export async function dispatchSelectedPayment(
   }
 
   if (isXunhupayPayment(paymentMethod.type)) {
-    return processors.xunhupay(topupAmount)
+    return processors.xunhupay(topupAmount, paymentMethod.type)
   }
 
   return processors.regular(topupAmount, paymentMethod.type)

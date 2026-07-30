@@ -159,11 +159,11 @@ const BILLING_SECTIONS = [
           XunhupayEnabled: settings.XunhupayEnabled === true,
           XunhupayAppId: settings.XunhupayAppId ?? '',
           XunhupayAppSecret: settings.XunhupayAppSecret ?? '',
+          XunhupayAlipayAppId: settings.XunhupayAlipayAppId ?? '',
+          XunhupayAlipayAppSecret: settings.XunhupayAlipayAppSecret ?? '',
           XunhupayApiAddress: settings.XunhupayApiAddress ?? '',
           XunhupayNotifyUrl: settings.XunhupayNotifyUrl ?? '',
           XunhupayReturnUrl: settings.XunhupayReturnUrl ?? '',
-          XunhupayUnitPrice: Number(settings.XunhupayUnitPrice) || 1,
-          XunhupayMinTopUp: Number(settings.XunhupayMinTopUp) || 1,
         }}
         waffoDefaultValues={{
           WaffoEnabled: settings.WaffoEnabled ?? false,

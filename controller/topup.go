@@ -75,19 +75,34 @@ func GetTopUpInfo(c *gin.Context) {
 
 	enableXunhupay := isXunhupayTopUpEnabled()
 	if enableXunhupay {
-		hasXunhupay := false
+		hasXunhupayAlipay := false
+		hasXunhupayWxpay := false
 		for _, method := range payMethods {
-			if method["type"] == model.PaymentMethodXunhupay {
-				hasXunhupay = true
-				break
+			switch method["type"] {
+			case model.PaymentMethodXunhupayAlipay:
+				hasXunhupayAlipay = true
+			case model.PaymentMethodXunhupayWxpay:
+				hasXunhupayWxpay = true
+			case model.PaymentMethodXunhupay:
+				// Legacy type counts as both
+				hasXunhupayAlipay = true
+				hasXunhupayWxpay = true
 			}
 		}
-		if !hasXunhupay {
+		if !hasXunhupayAlipay && setting.XunhupayAlipayAppId != "" {
 			payMethods = append(payMethods, map[string]string{
-				"name":      "虎皮椒",
-				"type":      model.PaymentMethodXunhupay,
-				"color":     "#F97316",
-				"min_topup": strconv.Itoa(setting.XunhupayMinTopUp),
+				"name":      "虎皮椒支付宝",
+				"type":      model.PaymentMethodXunhupayAlipay,
+				"color":     "#1677FF",
+				"min_topup": strconv.Itoa(operation_setting.MinTopUp),
+			})
+		}
+		if !hasXunhupayWxpay && setting.XunhupayAppId != "" {
+			payMethods = append(payMethods, map[string]string{
+				"name":      "虎皮椒微信",
+				"type":      model.PaymentMethodXunhupayWxpay,
+				"color":     "#07C160",
+				"min_topup": strconv.Itoa(operation_setting.MinTopUp),
 			})
 		}
 	}
@@ -136,7 +151,7 @@ func GetTopUpInfo(c *gin.Context) {
 		"stripe_min_topup":        setting.StripeMinTopUp,
 		"waffo_min_topup":         setting.WaffoMinTopUp,
 		"waffo_pancake_min_topup": setting.WaffoPancakeMinTopUp,
-		"xunhupay_min_topup":      setting.XunhupayMinTopUp,
+		"xunhupay_min_topup":      operation_setting.MinTopUp,
 		"amount_options":          operation_setting.GetPaymentSetting().AmountOptions,
 		"discount":                operation_setting.GetPaymentSetting().AmountDiscount,
 		"topup_link":              common.TopUpLink,

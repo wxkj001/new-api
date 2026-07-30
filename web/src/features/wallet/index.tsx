@@ -275,21 +275,6 @@ export function Wallet(props: WalletProps) {
     }
   }
 
-  const handleXunhupaySelect = async () => {
-    setSelectedPaymentMethod({
-      name: '虎皮椒',
-      type: PAYMENT_TYPES.XUNHUPAY,
-    })
-    setPaymentLoading(PAYMENT_TYPES.XUNHUPAY)
-
-    try {
-      await calculatePaymentAmount(topupAmount, PAYMENT_TYPES.XUNHUPAY)
-      setConfirmDialogOpen(true)
-    } finally {
-      setPaymentLoading(null)
-    }
-  }
-
   // Get discount rate for current topup amount
   const getDiscountRate = useCallback(() => {
     return topupInfo?.discount?.[topupAmount] || DEFAULT_DISCOUNT_RATE
@@ -348,9 +333,6 @@ export function Wallet(props: WalletProps) {
                   enableWaffoPancakeTopup={
                     topupInfo?.enable_waffo_pancake_topup
                   }
-                  enableXunhupayTopup={topupInfo?.enable_xunhupay_topup}
-                  xunhupayMinTopup={topupInfo?.xunhupay_min_topup}
-                  onXunhupaySelect={handleXunhupaySelect}
                 />
               </div>
 

@@ -49,12 +49,13 @@ export function useXunhupayPayment() {
   const [processing, setProcessing] = useState(false)
 
   const processXunhupayPayment = useCallback(
-    async (topupAmount: number) => {
+    async (topupAmount: number, paymentMethod: string) => {
       setProcessing(true)
 
       try {
         const response = await requestXunhupayPayment({
           amount: Math.floor(topupAmount),
+          payment_method: paymentMethod,
         })
 
         if (isApiSuccess(response)) {

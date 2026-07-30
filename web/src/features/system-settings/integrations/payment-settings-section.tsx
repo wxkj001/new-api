@@ -179,11 +179,11 @@ const paymentSchema = z.object({
   XunhupayEnabled: z.boolean(),
   XunhupayAppId: z.string(),
   XunhupayAppSecret: z.string(),
+  XunhupayAlipayAppId: z.string(),
+  XunhupayAlipayAppSecret: z.string(),
   XunhupayApiAddress: z.string(),
-  XunhupayNotifyUrl: z.string(),
-  XunhupayReturnUrl: z.string(),
-  XunhupayUnitPrice: z.coerce.number().min(0),
-  XunhupayMinTopUp: z.coerce.number().min(1),
+  XunhupayNotifyUrl: z.string().refine(isHttpOriginUrl, 'Enter only a domain, for example https://api.example.com, without any path.'),
+  XunhupayReturnUrl: z.string().refine(isHttpOriginUrl, 'Enter only a domain, for example https://example.com, without any path.'),
 })
 
 type PaymentFormValues = z.infer<typeof paymentSchema>
@@ -467,12 +467,12 @@ export function PaymentSettingsSection({
       ),
       XunhupayAppId: values.XunhupayAppId.trim(),
       XunhupayAppSecret: values.XunhupayAppSecret.trim(),
+      XunhupayAlipayAppId: values.XunhupayAlipayAppId.trim(),
+      XunhupayAlipayAppSecret: values.XunhupayAlipayAppSecret.trim(),
       XunhupayApiAddress: removeTrailingSlash(values.XunhupayApiAddress),
-      XunhupayNotifyUrl: values.XunhupayNotifyUrl.trim(),
-      XunhupayReturnUrl: values.XunhupayReturnUrl.trim(),
+      XunhupayNotifyUrl: removeTrailingSlash(values.XunhupayNotifyUrl.trim()),
+      XunhupayReturnUrl: removeTrailingSlash(values.XunhupayReturnUrl.trim()),
       XunhupayEnabled: values.XunhupayEnabled,
-      XunhupayUnitPrice: values.XunhupayUnitPrice,
-      XunhupayMinTopUp: values.XunhupayMinTopUp,
     }
 
     const initial = {
@@ -522,14 +522,14 @@ export function PaymentSettingsSection({
       ),
       XunhupayAppId: initialRef.current.XunhupayAppId.trim(),
       XunhupayAppSecret: initialRef.current.XunhupayAppSecret.trim(),
+      XunhupayAlipayAppId: initialRef.current.XunhupayAlipayAppId.trim(),
+      XunhupayAlipayAppSecret: initialRef.current.XunhupayAlipayAppSecret.trim(),
       XunhupayApiAddress: removeTrailingSlash(
         initialRef.current.XunhupayApiAddress
       ),
-      XunhupayNotifyUrl: initialRef.current.XunhupayNotifyUrl.trim(),
-      XunhupayReturnUrl: initialRef.current.XunhupayReturnUrl.trim(),
+      XunhupayNotifyUrl: removeTrailingSlash(initialRef.current.XunhupayNotifyUrl.trim()),
+      XunhupayReturnUrl: removeTrailingSlash(initialRef.current.XunhupayReturnUrl.trim()),
       XunhupayEnabled: initialRef.current.XunhupayEnabled,
-      XunhupayUnitPrice: initialRef.current.XunhupayUnitPrice,
-      XunhupayMinTopUp: initialRef.current.XunhupayMinTopUp,
     }
 
     const updates: Array<{ key: string; value: string | number | boolean }> = []
@@ -751,6 +751,26 @@ export function PaymentSettingsSection({
       })
     }
 
+    if (
+      sanitized.XunhupayAlipayAppId &&
+      sanitized.XunhupayAlipayAppId !== initial.XunhupayAlipayAppId
+    ) {
+      updates.push({
+        key: 'XunhupayAlipayAppId',
+        value: sanitized.XunhupayAlipayAppId,
+      })
+    }
+
+    if (
+      sanitized.XunhupayAlipayAppSecret &&
+      sanitized.XunhupayAlipayAppSecret !== initial.XunhupayAlipayAppSecret
+    ) {
+      updates.push({
+        key: 'XunhupayAlipayAppSecret',
+        value: sanitized.XunhupayAlipayAppSecret,
+      })
+    }
+
     if (sanitized.XunhupayApiAddress !== initial.XunhupayApiAddress) {
       updates.push({
         key: 'XunhupayApiAddress',
@@ -776,20 +796,6 @@ export function PaymentSettingsSection({
       updates.push({
         key: 'XunhupayEnabled',
         value: sanitized.XunhupayEnabled,
-      })
-    }
-
-    if (sanitized.XunhupayUnitPrice !== initial.XunhupayUnitPrice) {
-      updates.push({
-        key: 'XunhupayUnitPrice',
-        value: sanitized.XunhupayUnitPrice,
-      })
-    }
-
-    if (sanitized.XunhupayMinTopUp !== initial.XunhupayMinTopUp) {
-      updates.push({
-        key: 'XunhupayMinTopUp',
-        value: sanitized.XunhupayMinTopUp,
       })
     }
 
@@ -1751,11 +1757,11 @@ export function PaymentSettingsSection({
                     name='XunhupayAppId'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('App ID')}</FormLabel>
+                        <FormLabel>{t('WeChat App ID')}</FormLabel>
                         <FormControl>
                           <Input
                             type='password'
-                            placeholder={t('Enter Xunhupay App ID')}
+                            placeholder={t('Enter WeChat App ID')}
                             autoComplete='new-password'
                             {...field}
                             onChange={(event) =>
@@ -1764,7 +1770,7 @@ export function PaymentSettingsSection({
                           />
                         </FormControl>
                         <FormDescription>
-                          {t('Xunhupay App ID (leave blank unless updating)')}
+                          {t('WeChat App ID (leave blank unless updating)')}
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -1776,11 +1782,11 @@ export function PaymentSettingsSection({
                     name='XunhupayAppSecret'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('App Secret')}</FormLabel>
+                        <FormLabel>{t('WeChat App Secret')}</FormLabel>
                         <FormControl>
                           <Input
                             type='password'
-                            placeholder={t('Enter Xunhupay App Secret')}
+                            placeholder={t('Enter WeChat App Secret')}
                             autoComplete='new-password'
                             {...field}
                             onChange={(event) =>
@@ -1790,7 +1796,61 @@ export function PaymentSettingsSection({
                         </FormControl>
                         <FormDescription>
                           {t(
-                            'Xunhupay App Secret (leave blank unless updating)'
+                            'WeChat App Secret (leave blank unless updating)'
+                          )}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className='grid gap-6 md:grid-cols-2'>
+                  <FormField
+                    control={form.control}
+                    name='XunhupayAlipayAppId'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Alipay App ID')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type='password'
+                            placeholder={t('Enter Alipay App ID')}
+                            autoComplete='new-password'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t('Alipay App ID (leave blank unless updating)')}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='XunhupayAlipayAppSecret'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('Alipay App Secret')}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type='password'
+                            placeholder={t('Enter Alipay App Secret')}
+                            autoComplete='new-password'
+                            {...field}
+                            onChange={(event) =>
+                              field.onChange(event.target.value)
+                            }
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t(
+                            'Alipay App Secret (leave blank unless updating)'
                           )}
                         </FormDescription>
                         <FormMessage />
@@ -1825,63 +1885,13 @@ export function PaymentSettingsSection({
                 <div className='grid gap-6 md:grid-cols-2'>
                   <FormField
                     control={form.control}
-                    name='XunhupayUnitPrice'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>
-                          {t('Unit price (local currency / USD)')}
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            type='number'
-                            step='0.01'
-                            min={0}
-                            {...safeNumberFieldProps(field)}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          {t('e.g., 8 means 8 local currency per USD')}
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name='XunhupayMinTopUp'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('Minimum top-up (USD)')}</FormLabel>
-                        <FormControl>
-                          <Input
-                            type='number'
-                            step='0.01'
-                            min={1}
-                            {...safeNumberFieldProps(field)}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          {t('Minimum recharge amount in USD')}
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className='grid gap-6 md:grid-cols-2'>
-                  <FormField
-                    control={form.control}
                     name='XunhupayNotifyUrl'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('Notify URL Override')}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder={t(
-                              'https://your-domain.com/api/xunhupay/notify'
-                            )}
+                            placeholder='https://your-domain.com'
                             {...field}
                             onChange={(event) =>
                               field.onChange(event.target.value)
@@ -1890,7 +1900,7 @@ export function PaymentSettingsSection({
                         </FormControl>
                         <FormDescription>
                           {t(
-                            'Override the default notify URL (leave blank to use default)'
+                            'Only enter the domain, the system will append the callback path automatically'
                           )}
                         </FormDescription>
                         <FormMessage />
@@ -1906,9 +1916,7 @@ export function PaymentSettingsSection({
                         <FormLabel>{t('Return URL Override')}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder={t(
-                              'https://your-domain.com/payment/return'
-                            )}
+                            placeholder='https://your-domain.com'
                             {...field}
                             onChange={(event) =>
                               field.onChange(event.target.value)
@@ -1917,7 +1925,7 @@ export function PaymentSettingsSection({
                         </FormControl>
                         <FormDescription>
                           {t(
-                            'Override the default return URL (leave blank to use default)'
+                            'Only enter the domain, the system will append the return path automatically'
                           )}
                         </FormDescription>
                         <FormMessage />

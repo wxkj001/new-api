@@ -222,6 +222,8 @@ export interface WaffoPancakePaymentRequest {
 export interface XunhupayPaymentRequest {
   /** Topup amount */
   amount: number
+  /** Payment method identifier (xunhupay_alipay or xunhupay_wxpay) */
+  payment_method: string
 }
 
 /**

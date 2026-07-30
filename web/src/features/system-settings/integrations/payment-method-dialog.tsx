@@ -72,6 +72,8 @@ const PAYMENT_TYPE_ICON_NAMES: Record<string, string> = {
   waffo_pancake: 'LuCreditCard',
   wxpay: 'SiWechat',
   xunhupay: 'SiAlipay',
+  xunhupay_alipay: 'SiAlipay',
+  xunhupay_wxpay: 'SiWechat',
 }
 
 const getDefaultIconName = (type: string) => PAYMENT_TYPE_ICON_NAMES[type] ?? ''
@@ -112,9 +114,15 @@ export function PaymentMethodDialog({
     },
     {
       iconName: 'SiAlipay',
-      label: `${t('Xunhupay')} (xunhupay)`,
-      name: t('Xunhupay'),
-      value: 'xunhupay',
+      label: `${t('Xunhupay Alipay')} (xunhupay_alipay)`,
+      name: t('Xunhupay Alipay'),
+      value: 'xunhupay_alipay',
+    },
+    {
+      iconName: 'SiWechat',
+      label: `${t('Xunhupay WeChat')} (xunhupay_wxpay)`,
+      name: t('Xunhupay WeChat'),
+      value: 'xunhupay_wxpay',
     },
   ]
   const getPaymentTypeOption = (value: string) =>

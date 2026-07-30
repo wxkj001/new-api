@@ -2,7 +2,11 @@
   "虎皮椒": "Hupijiao",
   "Affiliate Reward to Balance": "Affiliate Reward to Balance",
   "Aifadian": "Aifadian",
+  "Alipay App ID": "Alipay App ID",
+  "Alipay App Secret": "Alipay App Secret",
   "pages/index/index": "pages/index/index",
+  "WeChat App ID": "WeChat App ID",
+  "WeChat App Secret": "WeChat App Secret",
   "WeChat MP": "WeChat MP",
   "When enabled, referral rewards go directly to wallet balance instead of requiring manual transfer.": "When enabled, referral rewards go directly to wallet balance instead of requiring manual transfer.",
   "Xunhupay": "Xunhupay"
