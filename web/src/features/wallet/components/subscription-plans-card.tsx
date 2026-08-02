@@ -72,7 +72,23 @@ interface SubscriptionPlansCardProps {
 
 function getEpayMethods(payMethods: PaymentMethod[] = []): PaymentMethod[] {
   return payMethods.filter(
-    (m) => m?.type && m.type !== 'stripe' && m.type !== 'creem'
+    (m) =>
+      m?.type &&
+      m.type !== 'stripe' &&
+      m.type !== 'creem' &&
+      m.type !== 'xunhupay_alipay' &&
+      m.type !== 'xunhupay_wxpay' &&
+      m.type !== 'xunhupay'
+  )
+}
+
+function getXunhupayMethods(payMethods: PaymentMethod[] = []): PaymentMethod[] {
+  return payMethods.filter(
+    (m) =>
+      m?.type &&
+      (m.type === 'xunhupay_alipay' ||
+        m.type === 'xunhupay_wxpay' ||
+        m.type === 'xunhupay')
   )
 }
 
@@ -121,8 +137,13 @@ export function SubscriptionPlansCard({
   const enableCreem = !!topupInfo?.enable_creem_topup
   const enableWaffoPancake = !!topupInfo?.enable_waffo_pancake_topup
   const enableOnlineTopUp = !!topupInfo?.enable_online_topup
+  const enableXunhupay = !!topupInfo?.enable_xunhupay_topup
   const epayMethods = useMemo(
     () => getEpayMethods(topupInfo?.pay_methods),
+    [topupInfo?.pay_methods]
+  )
+  const xunhupayMethods = useMemo(
+    () => getXunhupayMethods(topupInfo?.pay_methods),
     [topupInfo?.pay_methods]
   )
 
@@ -662,6 +683,8 @@ export function SubscriptionPlansCard({
         enableWaffoPancake={enableWaffoPancake}
         enableOnlineTopUp={enableOnlineTopUp}
         epayMethods={epayMethods}
+        enableXunhupay={enableXunhupay}
+        xunhupayMethods={xunhupayMethods}
         aifadianPlans={aifadianPlans}
         userQuota={userQuota}
         onPurchaseSuccess={onPurchaseSuccess}

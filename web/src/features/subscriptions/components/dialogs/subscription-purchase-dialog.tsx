@@ -42,6 +42,7 @@ import {
   paySubscriptionStripe,
   paySubscriptionCreem,
   paySubscriptionEpay,
+  paySubscriptionXunhupay,
   paySubscriptionWaffoPancake,
   paySubscriptionBalance,
   paySubscriptionAifadian,
@@ -72,7 +73,9 @@ interface Props {
   enableCreem?: boolean
   enableWaffoPancake?: boolean
   enableOnlineTopUp?: boolean
+  enableXunhupay?: boolean
   epayMethods?: PaymentMethod[]
+  xunhupayMethods?: PaymentMethod[]
   aifadianPlans?: AifadianPlan[]
   purchaseLimit?: number
   purchaseCount?: number
@@ -85,6 +88,7 @@ export function SubscriptionPurchaseDialog(props: Props) {
   const { currency } = useSystemConfig()
   const [paying, setPaying] = useState(false)
   const [selectedEpayMethod, setSelectedEpayMethod] = useState('')
+  const [selectedXunhupayMethod, setSelectedXunhupayMethod] = useState('')
 
   useEffect(() => {
     if (props.open && props.epayMethods && props.epayMethods.length > 0) {
@@ -93,6 +97,14 @@ export function SubscriptionPurchaseDialog(props: Props) {
       setSelectedEpayMethod('')
     }
   }, [props.open, props.epayMethods])
+
+  useEffect(() => {
+    if (props.open && props.xunhupayMethods && props.xunhupayMethods.length > 0) {
+      setSelectedXunhupayMethod(props.xunhupayMethods[0].type)
+    } else if (!props.open) {
+      setSelectedXunhupayMethod('')
+    }
+  }, [props.open, props.xunhupayMethods])
 
   const plan = props.plan?.plan
   if (!plan) return null
@@ -103,6 +115,8 @@ export function SubscriptionPurchaseDialog(props: Props) {
     props.enableWaffoPancake && !!plan.waffo_pancake_product_id
   const hasEpay =
     props.enableOnlineTopUp && (props.epayMethods || []).length > 0
+  const hasXunhupay =
+    props.enableXunhupay && (props.xunhupayMethods || []).length > 0
   // Check if there's an enabled Aifadian plan mapped to this subscription
   const hasAifadian =
     (props.aifadianPlans || []).some(
@@ -112,11 +126,16 @@ export function SubscriptionPurchaseDialog(props: Props) {
         p.subscription_plan_id === plan.id
     )
   const hasAnyPayment =
-    hasStripe || hasCreem || hasWaffoPancake || hasEpay || hasAifadian
+    hasStripe || hasCreem || hasWaffoPancake || hasEpay || hasXunhupay || hasAifadian
   const selectedEpayMethodLabel =
     (props.epayMethods || []).find((m) => m.type === selectedEpayMethod)
       ?.name ||
     selectedEpayMethod ||
+    t('Select payment method')
+  const selectedXunhupayMethodLabel =
+    (props.xunhupayMethods || []).find((m) => m.type === selectedXunhupayMethod)
+      ?.name ||
+    selectedXunhupayMethod ||
     t('Select payment method')
   const totalAmount = Number(plan.total_amount || 0)
   const price = Number(plan.price_amount || 0).toFixed(2)
@@ -269,6 +288,34 @@ export function SubscriptionPurchaseDialog(props: Props) {
         document.body.removeChild(form)
         toast.success(t('Payment initiated'))
         props.onOpenChange(false)
+      } else {
+        toast.error(
+          res.message && res.message !== 'success'
+            ? res.message
+            : t('Payment request failed')
+        )
+      }
+    } catch {
+      toast.error(t('Payment request failed'))
+    } finally {
+      setPaying(false)
+    }
+  }
+
+  const handlePayXunhupay = async () => {
+    if (!selectedXunhupayMethod) {
+      toast.error(t('Please select a payment method'))
+      return
+    }
+    setPaying(true)
+    try {
+      const res = await paySubscriptionXunhupay({
+        plan_id: plan.id,
+        payment_method: selectedXunhupayMethod,
+      })
+      if (res.message === 'success' && res.data?.url) {
+        toast.success(t('Redirecting to payment page...'))
+        window.location.href = res.data.url
       } else {
         toast.error(
           res.message && res.message !== 'success'
@@ -495,6 +542,40 @@ export function SubscriptionPurchaseDialog(props: Props) {
                 <Button
                   onClick={handlePayEpay}
                   disabled={paying || !selectedEpayMethod || limitReached}
+                >
+                  {t('Pay')}
+                </Button>
+              </div>
+            )}
+            {hasXunhupay && (
+              <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
+                <Select
+                  items={[
+                    ...(props.xunhupayMethods || []).map((m) => ({
+                      value: m.type,
+                      label: m.name || m.type,
+                    })),
+                  ]}
+                  value={selectedXunhupayMethod}
+                  onValueChange={(v) => v !== null && setSelectedXunhupayMethod(v)}
+                  disabled={limitReached}
+                >
+                  <SelectTrigger className='flex-1'>
+                    <SelectValue>{selectedXunhupayMethodLabel}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent alignItemWithTrigger={false}>
+                    <SelectGroup>
+                      {(props.xunhupayMethods || []).map((m) => (
+                        <SelectItem key={m.type} value={m.type}>
+                          {m.name || m.type}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+                <Button
+                  onClick={handlePayXunhupay}
+                  disabled={paying || !selectedXunhupayMethod || limitReached}
                 >
                   {t('Pay')}
                 </Button>

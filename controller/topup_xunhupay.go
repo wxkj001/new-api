@@ -278,6 +278,18 @@ func XunhupayWebhook(c *gin.Context) {
 	LockOrder(tradeOrderId)
 	defer UnlockOrder(tradeOrderId)
 
+	// Dispatch by trade_no prefix: subscription orders use "XHSUB" prefix
+	if strings.HasPrefix(tradeOrderId, "XHSUB") {
+		if err := model.CompleteSubscriptionOrder(tradeOrderId, common.GetJsonString(params), model.PaymentProviderXunhupay, ""); err != nil {
+			logger.LogError(c.Request.Context(), fmt.Sprintf("虎皮椒 订阅完成失败 trade_order_id=%s client_ip=%s error=%q", tradeOrderId, c.ClientIP(), err.Error()))
+			_, _ = c.Writer.Write([]byte("fail"))
+			return
+		}
+		logger.LogInfo(c.Request.Context(), fmt.Sprintf("虎皮椒 订阅完成 trade_order_id=%s client_ip=%s", tradeOrderId, c.ClientIP()))
+		_, _ = c.Writer.Write([]byte("success"))
+		return
+	}
+
 	err := model.RechargeXunhupay(tradeOrderId, c.ClientIP())
 	if err != nil {
 		logger.LogError(c.Request.Context(), fmt.Sprintf("虎皮椒 充值处理失败 trade_order_id=%s client_ip=%s error=%q", tradeOrderId, c.ClientIP(), err.Error()))

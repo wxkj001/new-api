@@ -121,8 +121,11 @@ func isXunhupayTopUpEnabled() bool {
 }
 
 func isXunhupayWebhookConfigured() bool {
-	return strings.TrimSpace(setting.XunhupayAppId) != "" &&
+	hasWeChat := strings.TrimSpace(setting.XunhupayAppId) != "" &&
 		strings.TrimSpace(setting.XunhupayAppSecret) != ""
+	hasAlipay := strings.TrimSpace(setting.XunhupayAlipayAppId) != "" &&
+		strings.TrimSpace(setting.XunhupayAlipayAppSecret) != ""
+	return hasWeChat || hasAlipay
 }
 
 func isXunhupayWebhookEnabled() bool {

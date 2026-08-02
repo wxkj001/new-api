@@ -203,6 +203,13 @@ export async function paySubscriptionEpay(
   }
 }
 
+export async function paySubscriptionXunhupay(
+  data: SubscriptionPayRequest & { payment_method: string }
+): Promise<SubscriptionPayResponse & { data?: { url?: string } }> {
+  const res = await api.post('/api/subscription/xunhupay/pay', data)
+  return res.data
+}
+
 // ============================================================================
 // Aifadian Payment
 // ============================================================================
