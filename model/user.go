@@ -496,7 +496,7 @@ func inviteUser(inviterId int) (err error) {
 		return err
 	}
 	user.AffCount++
-	if common.AffiliateRewardToBalance {
+	if operation_setting.GetQuotaSetting().AffiliateRewardToBalance {
 		user.Quota += common.QuotaForInviter
 	} else {
 		user.AffQuota += common.QuotaForInviter

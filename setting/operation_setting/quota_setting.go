@@ -4,6 +4,7 @@ import "github.com/QuantumNous/new-api/setting/config"
 
 type QuotaSetting struct {
 	EnableFreeModelPreConsume bool `json:"enable_free_model_pre_consume"` // 是否对免费模型启用预消耗
+	AffiliateRewardToBalance  bool `json:"affiliate_reward_to_balance"`   // 邀请奖励直接进余额
 }
 
 // 默认配置
