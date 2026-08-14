@@ -53,8 +53,8 @@ func SetApiRouter(router *gin.Engine) {
 		apiRouter.GET("/oauth/telegram/bind/:flow_token", middleware.CriticalRateLimit(), middleware.DisableCache(), controller.TelegramBind)
 		// WeChat Mini Program OAuth - scan-to-login flow
 		apiRouter.POST("/wechat-mp/url", middleware.CriticalRateLimit(), controller.WeChatMpGenerateURL)
-	apiRouter.GET("/wechat-mp/status", controller.WeChatMpCheckStatus)
-	apiRouter.POST("/wechat-mp/login", controller.WeChatMpLogin)
+		apiRouter.GET("/wechat-mp/status", controller.WeChatMpCheckStatus)
+		apiRouter.POST("/wechat-mp/login", controller.WeChatMpLogin)
 		apiRouter.POST("/wechat-mp/login-referral", middleware.CriticalRateLimit(), controller.WeChatMpLoginReferral)
 		// WeChat Mini Program - permanent referral QR code
 		apiRouter.GET("/wechat-mp/referral", middleware.UserAuth(), controller.WeChatMpReferralURL)
@@ -101,7 +101,7 @@ func SetApiRouter(router *gin.Engine) {
 				selfRoute.GET("/models", controller.GetUserModels)
 				selfRoute.PUT("/self", middleware.CriticalRateLimit(), middleware.DisableCache(), controller.UpdateSelf)
 				selfRoute.DELETE("/self", controller.DeleteSelf)
-				selfRoute.GET("/token", middleware.DisableCache(), controller.GenerateAccessToken)
+				selfRoute.GET("/token", middleware.CriticalRateLimit(), middleware.UserCriticalRateLimit("access-token"), middleware.DisableCache(), controller.GenerateAccessToken)
 				selfRoute.GET("/passkey", controller.PasskeyStatus)
 				selfRoute.POST("/passkey/register/begin", middleware.DisableCache(), controller.PasskeyRegisterBegin)
 				selfRoute.POST("/passkey/register/finish", middleware.DisableCache(), controller.PasskeyRegisterFinish)
@@ -122,9 +122,9 @@ func SetApiRouter(router *gin.Engine) {
 				selfRoute.POST("/waffo/pay", middleware.CriticalRateLimit(), controller.RequestWaffoPay)
 				selfRoute.POST("/waffo-pancake/amount", controller.RequestWaffoPancakeAmount)
 				selfRoute.POST("/waffo-pancake/pay", middleware.CriticalRateLimit(), controller.RequestWaffoPancakePay)
-			selfRoute.POST("/xunhupay/amount", controller.RequestXunhupayAmount)
-			selfRoute.POST("/xunhupay/pay", middleware.CriticalRateLimit(), controller.RequestXunhupayPay)
-				selfRoute.POST("/aff_transfer", controller.TransferAffQuota)
+				selfRoute.POST("/xunhupay/amount", controller.RequestXunhupayAmount)
+				selfRoute.POST("/xunhupay/pay", middleware.CriticalRateLimit(), controller.RequestXunhupayPay)
+				selfRoute.POST("/aff_transfer", middleware.UserCriticalRateLimit("aff-transfer"), controller.TransferAffQuota)
 				selfRoute.PUT("/setting", controller.UpdateUserSetting)
 
 				// 2FA routes
