@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { Combobox } from '@/components/ui/combobox'
 import { Crown, CalendarClock, Package } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,14 +26,7 @@ import { Dialog } from '@/components/dialog'
 import { GroupBadge } from '@/components/group-badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+
 import { Separator } from '@/components/ui/separator'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { formatQuota } from '@/lib/format'
@@ -127,11 +121,6 @@ export function SubscriptionPurchaseDialog(props: Props) {
     )
   const hasAnyPayment =
     hasStripe || hasCreem || hasWaffoPancake || hasEpay || hasXunhupay || hasAifadian
-  const selectedEpayMethodLabel =
-    (props.epayMethods || []).find((m) => m.type === selectedEpayMethod)
-      ?.name ||
-    selectedEpayMethod ||
-    t('Select payment method')
   const selectedXunhupayMethodLabel =
     (props.xunhupayMethods || []).find((m) => m.type === selectedXunhupayMethod)
       ?.name ||
@@ -515,8 +504,8 @@ export function SubscriptionPurchaseDialog(props: Props) {
             )}
             {hasEpay && (
               <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
-                <Select
-                  items={[
+                <Combobox
+options={[
                     ...(props.epayMethods || []).map((m) => ({
                       value: m.type,
                       label: m.name || m.type,
@@ -540,8 +529,8 @@ export function SubscriptionPurchaseDialog(props: Props) {
                   </SelectContent>
                 </Select>
                 <Button
-                  onClick={handlePayEpay}
-                  disabled={paying || !selectedEpayMethod || limitReached}
+                  onClick={handlePayXunhupay}
+                  disabled={paying || !selectedXunhupayMethod || limitReached}
                 >
                   {t('Pay')}
                 </Button>
