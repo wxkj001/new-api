@@ -1,5 +1,8 @@
 {
   "App ID": "App ID",
   "App Secret": "App Secret",
+  "Doubao": "Doubao",
+  "Responses WebSocket": "Responses WebSocket",
+  "SGLang": "SGLang",
   "pages/index/index": "pages/index/index"
 }

@@ -19,15 +19,15 @@ import (
 
 // AifadianWebhookPayload represents the outer webhook envelope from Aifadian.
 type AifadianWebhookPayload struct {
-	EC   int                  `json:"ec"`
-	EM   string               `json:"em"`
-	Data AifadianWebhookData  `json:"data"`
+	EC   int                 `json:"ec"`
+	EM   string              `json:"em"`
+	Data AifadianWebhookData `json:"data"`
 }
 
 // AifadianWebhookData is the inner data wrapper.
 type AifadianWebhookData struct {
-	Type  string              `json:"type"`
-	Order AifadianOrderData   `json:"order"`
+	Type  string            `json:"type"`
+	Order AifadianOrderData `json:"order"`
 }
 
 // AifadianOrderData is the order detail from Aifadian webhook.
@@ -206,7 +206,7 @@ func AifadianWebhook(c *gin.Context) {
 		} else {
 			processOk = true
 			processMsg = fmt.Sprintf("充值成功，增加额度: %d (支付金额: %s)", quota, order.TotalAmount)
-			model.RecordTopupLog(userId, fmt.Sprintf("爱发电充值成功，订单: %s，充值金额: %s，获取额度: %d", order.OutTradeNo, order.TotalAmount, quota), c.ClientIP(), "aifadian", "aifadian")
+			model.RecordTopupLog(userId, common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}", map[string]any{"provider": "Aifadian", "quota": logger.FormatQuota(quota), "amount": order.TotalAmount}), c.ClientIP(), "aifadian", "aifadian")
 			logger.LogInfo(c.Request.Context(), fmt.Sprintf("爱发电 webhook 充值成功 order_id=%s user_id=%d plan_id=%s quota=%d", order.OutTradeNo, userId, order.PlanID, quota))
 		}
 	} else {

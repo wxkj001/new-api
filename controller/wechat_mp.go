@@ -59,8 +59,8 @@ func getMiniProgram() *miniprogram.MiniProgram {
 //  3. 以上均不满足时才调用微信 GetWXACodeUnlimit 生成新码
 //
 // 返回数据：
-//  - code:     polling 标识符（前端用此轮询登录状态）
-//  - qr_image: base64 编码的二维码图片 data URI
+//   - code:     polling 标识符（前端用此轮询登录状态）
+//   - qr_image: base64 编码的二维码图片 data URI
 func WeChatMpGenerateURL(c *gin.Context) {
 	if !common.WeChatMpAuthEnabled {
 		common.ApiErrorI18n(c, i18n.MsgWeChatMpLoginNotEnabled)
@@ -78,7 +78,7 @@ func WeChatMpGenerateURL(c *gin.Context) {
 	if err == nil && reusable != nil && len(reusable.QrImage) > 0 {
 		scene = reusable.Scene
 		qrImage = reusable.QrImage
-		logger.LogDebug(c.Request.Context(), fmt.Sprintf("[WeChatMp] GenerateURL: reusing scene=%s", scene))
+		logger.LogDebug(c.Request.Context(), "[WeChatMp] GenerateURL: reusing scene=%s", scene)
 		// 给已有记录绑定新的 polling code
 		if err := model.ReuseWeChatMpLoginCode(reusable.Id, code, weChatMpCodeTTL); err != nil {
 			logger.LogError(c.Request.Context(), fmt.Sprintf("[WeChatMp] GenerateURL: reuse code error: %s", err.Error()))
@@ -110,7 +110,7 @@ func WeChatMpGenerateURL(c *gin.Context) {
 			common.ApiErrorI18n(c, i18n.MsgWeChatMpLoginGenerateQRError)
 			return
 		}
-		logger.LogDebug(c.Request.Context(), fmt.Sprintf("[WeChatMp] GenerateURL: generated new scene=%s, qr_size=%d", scene, len(qrImage)))
+		logger.LogDebug(c.Request.Context(), "[WeChatMp] GenerateURL: generated new scene=%s, qr_size=%d", scene, len(qrImage))
 
 		// 持久化新的登录码记录
 		if err := model.CreateWeChatMpLoginCode(code, scene, qrImage, weChatMpCodeTTL); err != nil {
@@ -189,7 +189,9 @@ func WeChatMpLogin(c *gin.Context) {
 	session, err := mp.GetAuth().Code2Session(req.Code)
 	if err != nil {
 		logger.LogError(c.Request.Context(), fmt.Sprintf("[WeChatMp] Login: Code2Session error: %s", err.Error()))
-		if loginEntry != nil { model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code) }
+		if loginEntry != nil {
+			model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code)
+		}
 		c.JSON(http.StatusOK, gin.H{
 			"success": false,
 			"message": "WeChat authorization failed",
@@ -200,7 +202,9 @@ func WeChatMpLogin(c *gin.Context) {
 	openId := session.OpenID
 	if openId == "" {
 		logger.LogError(c.Request.Context(), "[WeChatMp] Login: empty openid from Code2Session")
-		if loginEntry != nil { model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code) }
+		if loginEntry != nil {
+			model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code)
+		}
 		c.JSON(http.StatusOK, gin.H{
 			"success": false,
 			"message": "Failed to get WeChat user info",
@@ -208,7 +212,7 @@ func WeChatMpLogin(c *gin.Context) {
 		return
 	}
 
-	logger.LogDebug(c.Request.Context(), fmt.Sprintf("[WeChatMp] Login: openid=%s, scene=%s", openId, req.Scene))
+	logger.LogDebug(c.Request.Context(), "[WeChatMp] Login: openid=%s, scene=%s", openId, req.Scene)
 
 	// 根据 openid 查找或创建用户
 	var user model.User
@@ -216,7 +220,9 @@ func WeChatMpLogin(c *gin.Context) {
 		user.WeChatMpOpenId = openId
 		if err := user.FillUserByWeChatMpOpenId(); err != nil {
 			logger.LogError(c.Request.Context(), fmt.Sprintf("[WeChatMp] Login: fill user error: %s", err.Error()))
-			if loginEntry != nil { model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code) }
+			if loginEntry != nil {
+				model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code)
+			}
 			c.JSON(http.StatusOK, gin.H{
 				"success": false,
 				"message": "Failed to find user",
@@ -224,7 +230,9 @@ func WeChatMpLogin(c *gin.Context) {
 			return
 		}
 		if user.Id == 0 {
-			if loginEntry != nil { model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code) }
+			if loginEntry != nil {
+				model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code)
+			}
 			c.JSON(http.StatusOK, gin.H{
 				"success": false,
 				"message": "User has been deleted",
@@ -233,7 +241,9 @@ func WeChatMpLogin(c *gin.Context) {
 		}
 	} else {
 		if !common.RegisterEnabled {
-			if loginEntry != nil { model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code) }
+			if loginEntry != nil {
+				model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code)
+			}
 			c.JSON(http.StatusOK, gin.H{
 				"success": false,
 				"message": "Registration is disabled",
@@ -249,7 +259,9 @@ func WeChatMpLogin(c *gin.Context) {
 
 		if err := user.Insert(0); err != nil {
 			logger.LogError(c.Request.Context(), fmt.Sprintf("[WeChatMp] Login: create user error: %s", err.Error()))
-			if loginEntry != nil { model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code) }
+			if loginEntry != nil {
+				model.UpdateWeChatMpLoginCodeFailed(loginEntry.Code)
+			}
 			c.JSON(http.StatusOK, gin.H{
 				"success": false,
 				"message": "Failed to create user",
@@ -269,17 +281,18 @@ func WeChatMpLogin(c *gin.Context) {
 		}
 	}
 
-	setupLogin(&user, c)
+	setupLogin(&user, nil, c)
 }
 
 // WeChatMpCheckStatus 供 Web 前端轮询登录状态
 // GET /api/wechat-mp/status?code=xxx
 //
 // 状态机：
-//  pending → 等待用户扫码
-//  success → 登录成功，自动调用 setupLogin 设置会话
-//  failed  → 登录失败
-//  expired → 二维码过期
+//
+//	pending → 等待用户扫码
+//	success → 登录成功，自动调用 setupLogin 设置会话
+//	failed  → 登录失败
+//	expired → 二维码过期
 func WeChatMpCheckStatus(c *gin.Context) {
 	code := c.Query("code")
 	if code == "" {
@@ -339,7 +352,7 @@ func WeChatMpCheckStatus(c *gin.Context) {
 			return
 		}
 
-		setupLogin(&user, c)
+		setupLogin(&user, nil, c)
 
 	case model.WeChatMpCodeStatusFailed, model.WeChatMpCodeStatusExpired:
 		// 登录失败或已过期
@@ -513,7 +526,7 @@ func WeChatMpLoginReferral(c *gin.Context) {
 		return
 	}
 
-	logger.LogDebug(c.Request.Context(), fmt.Sprintf("[WeChatMp] LoginReferral: openid=%s, aff_code=%s", openId, req.AffCode))
+	logger.LogDebug(c.Request.Context(), "[WeChatMp] LoginReferral: openid=%s, aff_code=%s", openId, req.AffCode)
 
 	// Find or create user by openid
 	var user model.User
@@ -567,5 +580,5 @@ func WeChatMpLoginReferral(c *gin.Context) {
 	}
 
 	// Set session and return user data
-	setupLogin(&user, c)
+	setupLogin(&user, nil, c)
 }
