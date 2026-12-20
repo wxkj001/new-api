@@ -65,6 +65,12 @@ const defaults: ComponentProps<typeof OAuthSection>['defaultValues'] = {
   WeChatServerAddress: '',
   WeChatServerToken: '',
   WeChatAccountQRCodeImageURL: '',
+  WeChatMpAuthEnabled: false,
+  WeChatMpAppId: '',
+  WeChatMpAppSecret: '',
+  WeChatMpPagePath: '',
+  WeChatMpReferralPagePath: '',
+  WeChatMpMaxQrCodes: '',
 }
 
 let testI18n: i18n

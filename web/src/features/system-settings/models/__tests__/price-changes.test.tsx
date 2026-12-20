@@ -45,6 +45,7 @@ afterEach(() => {
 const saved = {
   ModelPrice: '{"gpt-image-2":0.04}',
   ModelRatio: '{"deepseek-v4":0.135}',
+  ProfitRatio: '{}',
   CacheRatio: '{"deepseek-v4":0.1}',
   CreateCacheRatio: '{}',
   CompletionRatio: '{"deepseek-v4":4}',

@@ -92,6 +92,26 @@ func TestListModelsSupportsOpenAIAndGeminiAuthentication(t *testing.T) {
 	}
 }
 
+// The Artcraft desktop routes share /v1/models with the relay listing; both
+// route sets must register on the same engine without a duplicate-path panic.
+func TestArtcraftAndRelayRoutersShareModelsPath(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	engine := gin.New()
+
+	require.NotPanics(t, func() {
+		SetRelayRouter(engine)
+		SetArtcraftRouter(engine)
+	})
+
+	registered := 0
+	for _, route := range engine.Routes() {
+		if route.Method == http.MethodGet && route.Path == "/v1/models" {
+			registered++
+		}
+	}
+	require.Equal(t, 1, registered)
+}
+
 func TestGeminiRelayHandsLongRunningPredictionToPluginRoute(t *testing.T) {
 	setupRelayRouterTestDB(t)
 	require.NoError(t, i18n.Init())

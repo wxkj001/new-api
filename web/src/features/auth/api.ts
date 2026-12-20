@@ -24,7 +24,7 @@ import {
   getServerErrorMessageKey,
   getServerMessage,
 } from '@/lib/server-error-message'
-import { useAuthStore } from '@/stores/auth-store'
+import { useAuthStore, type AuthBundle } from '@/stores/auth-store'
 
 import {
   clearPasswordEncryptionCache,
@@ -261,12 +261,7 @@ export interface WeChatMpStatusResponse {
   success: boolean
   status?: WeChatMpStatus
   message: string
-  data?: {
-    id?: number
-    username?: string
-    role?: number
-    status?: number
-  }
+  data?: AuthBundle
 }
 
 export async function generateWeChatMpUrl() {

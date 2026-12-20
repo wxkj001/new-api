@@ -281,6 +281,19 @@ func WeChatMpLogin(c *gin.Context) {
 		}
 	}
 
+	// 重新读取用户，取得数据库中的 auth_version；被封禁的账号不得建立会话
+	if err := user.FillUserById(); err != nil {
+		c.JSON(http.StatusOK, gin.H{
+			"success": false,
+			"message": "Failed to get user info",
+		})
+		return
+	}
+	if user.Status != common.UserStatusEnabled {
+		common.ApiErrorT(c, "User has been banned")
+		return
+	}
+
 	setupLogin(&user, nil, c)
 }
 
@@ -580,5 +593,17 @@ func WeChatMpLoginReferral(c *gin.Context) {
 	}
 
 	// Set session and return user data
+	if err := user.FillUserById(); err != nil {
+		c.JSON(http.StatusOK, gin.H{
+			"success": false,
+			"message": "Failed to get user info",
+		})
+		return
+	}
+	if user.Status != common.UserStatusEnabled {
+		common.ApiErrorT(c, "User has been banned")
+		return
+	}
+
 	setupLogin(&user, nil, c)
 }

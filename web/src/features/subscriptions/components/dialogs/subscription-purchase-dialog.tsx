@@ -121,11 +121,6 @@ export function SubscriptionPurchaseDialog(props: Props) {
     )
   const hasAnyPayment =
     hasStripe || hasCreem || hasWaffoPancake || hasEpay || hasXunhupay || hasAifadian
-  const selectedXunhupayMethodLabel =
-    (props.xunhupayMethods || []).find((m) => m.type === selectedXunhupayMethod)
-      ?.name ||
-    selectedXunhupayMethod ||
-    t('Select payment method')
   const totalAmount = Number(plan.total_amount || 0)
   const price = Number(plan.price_amount || 0).toFixed(2)
   const quotaPerUnit =
@@ -504,30 +499,16 @@ export function SubscriptionPurchaseDialog(props: Props) {
             )}
             {hasXunhupay && (
               <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
-                <Select
-                  items={[
-                    ...(props.xunhupayMethods || []).map((m) => ({
-                      value: m.type,
-                      label: m.name || m.type,
-                    })),
-                  ]}
+                <Combobox
+                  options={(props.xunhupayMethods || []).map((m) => ({
+                    value: m.type,
+                    label: m.name || m.type,
+                  }))}
                   value={selectedXunhupayMethod}
                   onValueChange={(v) => v !== null && setSelectedXunhupayMethod(v)}
                   disabled={limitReached}
-                >
-                  <SelectTrigger className='flex-1'>
-                    <SelectValue>{selectedXunhupayMethodLabel}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent alignItemWithTrigger={false}>
-                    <SelectGroup>
-                      {(props.xunhupayMethods || []).map((m) => (
-                        <SelectItem key={m.type} value={m.type}>
-                          {m.name || m.type}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+                  className='flex-1'
+                />
                 <Button
                   onClick={handlePayXunhupay}
                   disabled={paying || !selectedXunhupayMethod || limitReached}

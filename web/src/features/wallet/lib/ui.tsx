@@ -157,14 +157,14 @@ export function getPaymentIcon(
     case PAYMENT_TYPES.XUNHUPAY:
     case PAYMENT_TYPES.XUNHUPAY_ALIPAY:
       return (
-        <SiAlipay
+        <IconAlipay
           className={className}
           style={{ color: PAYMENT_ICON_COLORS[PAYMENT_TYPES.XUNHUPAY_ALIPAY] }}
         />
       )
     case PAYMENT_TYPES.XUNHUPAY_WXPAY:
       return (
-        <SiWechat
+        <IconWeChat
           className={className}
           style={{ color: PAYMENT_ICON_COLORS[PAYMENT_TYPES.XUNHUPAY_WXPAY] }}
         />

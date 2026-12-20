@@ -53,6 +53,14 @@ const defaults: PaymentValues = {
   CreemWebhookSecret: '',
   CreemTestMode: false,
   CreemProducts: '[]',
+  XunhupayEnabled: false,
+  XunhupayAppId: '',
+  XunhupayAppSecret: '',
+  XunhupayAlipayAppId: '',
+  XunhupayAlipayAppSecret: '',
+  XunhupayApiAddress: '',
+  XunhupayNotifyUrl: '',
+  XunhupayReturnUrl: '',
 }
 
 function PaymentFixture(props: { values: PaymentValues }) {

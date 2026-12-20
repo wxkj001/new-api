@@ -64,6 +64,11 @@ func SetApiRouter(router *gin.Engine) {
 		apiRouter.POST("/wechat-mp/login-referral", middleware.CriticalRateLimit(), controller.WeChatMpLoginReferral)
 		// WeChat Mini Program - permanent referral QR code
 		apiRouter.GET("/wechat-mp/referral", middleware.UserAuth(), controller.WeChatMpReferralURL)
+		// Artcraft desktop: new-api subscription plans in the Artcraft shape and
+		// balance purchase for an Artcraft plan id (no compliance gate on the
+		// read path so the desktop pricing modal can always list the plans).
+		apiRouter.GET("/artcraft/subscription/plans", middleware.UserAuth(), middleware.DisableCache(), controller.ArtcraftSubscriptionPlans)
+		apiRouter.POST("/artcraft/subscription/purchase", middleware.UserAuth(), middleware.CriticalRateLimit(), controller.ArtcraftSubscriptionPurchase)
 		// Standard OAuth providers (GitHub, Discord, OIDC, LinuxDO, Telegram) - unified route
 		apiRouter.GET("/oauth/:provider", middleware.CriticalRateLimit(), middleware.DisableCache(), middleware.TryUserAuth(), controller.HandleOAuth)
 		apiRouter.GET("/ratio_config", middleware.CriticalRateLimit(), controller.GetRatioConfig)
@@ -303,6 +308,12 @@ func SetApiRouter(router *gin.Engine) {
 			taskPluginRoute.DELETE("/:key/versions/:version", controller.DeleteTaskPluginVersion)
 		}
 		handlePermissionRoute(apiRouter.Group("", middleware.AdminAuth()), http.MethodGet, "/task_plugin_options", authz.TaskPluginBind, controller.GetTaskPluginOptions)
+		artcraftAdminRoute := apiRouter.Group("/artcraft")
+		artcraftAdminRoute.Use(middleware.RootAuth())
+		{
+			artcraftAdminRoute.GET("/route_mappings", controller.GetArtcraftRouteMappings)
+			artcraftAdminRoute.PUT("/route_mappings", controller.UpdateArtcraftRouteMappings)
+		}
 		// Channel editors read the instances to bind them; changing them is
 		// plugin management, as installing a plugin is.
 		handlePermissionRoute(apiRouter.Group("", middleware.AdminAuth()), http.MethodGet, "/request_plugin/instances", authz.TaskPluginBind, controller.GetRequestPluginInstances)

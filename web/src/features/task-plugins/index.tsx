@@ -42,6 +42,7 @@ import {
   listTaskPlugins,
   setTaskPluginEnabledOption,
 } from './api'
+import { ArtcraftRoutesPanel } from './artcraft-routes'
 import { MarketplacePanel } from './components/marketplace-panel'
 import { PluginDetailSheet } from './components/plugin-detail-sheet'
 import { PluginsTable } from './components/plugins-table'
@@ -168,6 +169,9 @@ export function TaskPlugins() {
                 <TabsTrigger value='marketplace'>
                   {t('Marketplace')}
                 </TabsTrigger>
+                <TabsTrigger value='artcraft'>
+                  {t('Artcraft routes')}
+                </TabsTrigger>
               </TabsList>
             </div>
             <TabsContent value='installed' className='min-h-0 flex-1'>
@@ -180,6 +184,9 @@ export function TaskPlugins() {
             </TabsContent>
             <TabsContent value='marketplace' className='min-h-0 flex-1'>
               <MarketplacePanel kind={search.kind} onKindChange={setKind} />
+            </TabsContent>
+            <TabsContent value='artcraft' className='min-h-0 flex-1'>
+              <ArtcraftRoutesPanel />
             </TabsContent>
           </Tabs>
         </SectionPageLayout.Content>

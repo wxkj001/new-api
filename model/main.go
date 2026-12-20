@@ -41,8 +41,18 @@ func jsonScanBytes(value any) []byte {
 }
 
 func initCol() {
+	initColForDatabase(common.MainDatabaseType())
+}
+
+// InitColumnsForTest re-derives the dialect-specific column names and literal
+// spellings after a test points DB at another engine. Tests only.
+func InitColumnsForTest() {
+	initCol()
+}
+
+func initColForDatabase(dbType common.DatabaseType) {
 	// init common column names
-	if common.UsingMainDatabase(common.DatabaseTypePostgreSQL) {
+	if dbType == common.DatabaseTypePostgreSQL {
 		commonGroupCol = `"group"`
 		commonKeyCol = `"key"`
 		commonTrueVal = "true"
@@ -380,6 +390,8 @@ func migrateDB() error {
 		&WeChatMpLoginCode{},
 		&WeChatMpReferralCode{},
 		&UserAccessToken{},
+		&ArtcraftJob{},
+		&ArtcraftMediaFile{},
 	)
 	if err != nil {
 		return err
@@ -446,6 +458,8 @@ func migrateDBFast() error {
 		{&SystemInstance{}, "SystemInstance"},
 		{&SystemTask{}, "SystemTask"},
 		{&SystemTaskLock{}, "SystemTaskLock"},
+		{&ArtcraftJob{}, "ArtcraftJob"},
+		{&ArtcraftMediaFile{}, "ArtcraftMediaFile"},
 	}
 	// 动态计算migration数量，确保errChan缓冲区足够大
 	errChan := make(chan error, len(migrations))

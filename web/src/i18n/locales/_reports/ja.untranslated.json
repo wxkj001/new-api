@@ -4,6 +4,7 @@
   "Alipay App ID": "Alipay App ID",
   "Alipay App Secret": "Alipay App Secret",
   "Doubao": "Doubao",
+  "pages/index/index": "pages/index/index",
   "Responses WebSocket": "Responses WebSocket",
   "SGLang": "SGLang",
   "WeChat App ID": "WeChat App ID",
@@ -12,6 +13,5 @@
   "When enabled, referral rewards go directly to wallet balance instead of requiring manual transfer.": "When enabled, referral rewards go directly to wallet balance instead of requiring manual transfer.",
   "Xunhupay": "Xunhupay",
   "Zhipu GLM": "Zhipu GLM",
-  "pages/index/index": "pages/index/index",
   "虎皮椒": "Hupijiao"
 }

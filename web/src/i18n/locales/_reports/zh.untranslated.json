@@ -2,7 +2,7 @@
   "App ID": "App ID",
   "App Secret": "App Secret",
   "Doubao": "Doubao",
+  "pages/index/index": "pages/index/index",
   "Responses WebSocket": "Responses WebSocket",
-  "SGLang": "SGLang",
-  "pages/index/index": "pages/index/index"
+  "SGLang": "SGLang"
 }

@@ -292,6 +292,7 @@ function PricingFormFixture(props: {
   const values = {
     ModelPrice: props.variant === 'default' ? '{"example-model":0.1}' : '{}',
     ModelRatio: '{}',
+    ProfitRatio: '{}',
     CacheRatio: '{}',
     CreateCacheRatio: '{}',
     CompletionRatio: '{}',

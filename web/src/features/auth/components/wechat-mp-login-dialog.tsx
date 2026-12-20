@@ -49,7 +49,7 @@ export function WeChatMpLoginDialog({
   onOpenChange,
 }: WeChatMpLoginDialogProps) {
   const { t } = useTranslation()
-  const { handleLoginSuccess } = useAuthRedirect()
+  const { handleLoginResult } = useAuthRedirect()
 
   const [status, setStatus] = useState<WeChatMpStatus>('pending')
   const [code, setCode] = useState('')
@@ -134,15 +134,12 @@ export function WeChatMpLoginDialog({
         return
       }
 
-	      void checkWeChatMpStatus(code).then((res) => {
-	        if (res.status === 'success' || (res.success && res.data)) {
-	          stopPolling()
-	          handleClose(false)
-	          handleLoginSuccess(
-	            res.data as { id?: number } | null,
-	            '/'
-	          )
-	        } else if (res.status === 'failed') {
+      void checkWeChatMpStatus(code).then((res) => {
+        if (res.status === 'success' || (res.success && res.data)) {
+          stopPolling()
+          handleClose(false)
+          void handleLoginResult(res.data, '/')
+        } else if (res.status === 'failed') {
           stopPolling()
           setStatus('failed')
           setErrorMessage(

@@ -224,6 +224,18 @@ func UpdateOption(c *gin.Context) {
 			return
 		}
 	}
+	if option.Key == setting.ArtcraftRouteMappingsKey {
+		if err := ValidateArtcraftRouteMappings(option.Value.(string)); err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		if err := ArtcraftRouteMappingOption(option.Value.(string)); err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"success": true, "message": ""})
+		return
+	}
 	switch option.Key {
 	case "GitHubOAuthEnabled":
 		if option.Value == "true" && common.GitHubClientId == "" {

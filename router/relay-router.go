@@ -20,9 +20,15 @@ func SetRelayRouter(router *gin.Engine) {
 	// https://platform.openai.com/docs/api-reference/introduction
 	modelsRouter := router.Group("/v1/models")
 	modelsRouter.Use(middleware.RouteTag("relay"))
-	modelsRouter.Use(middleware.TokenAuth())
+	// Dashboard access tokens cannot pass TokenAuth; the Artcraft desktop
+	// contract serves them from the relay listing below, API keys keep theirs.
+	modelsRouter.Use(controller.ArtcraftOrRelayAuth())
 	{
 		modelsRouter.GET("", func(c *gin.Context) {
+			if controller.IsArtcraftSessionRequest(c) {
+				controller.ArtcraftModels(c)
+				return
+			}
 			switch {
 			case c.GetHeader("x-api-key") != "" && c.GetHeader("anthropic-version") != "":
 				controller.ListModels(c, constant.ChannelTypeAnthropic)

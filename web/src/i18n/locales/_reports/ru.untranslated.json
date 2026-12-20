@@ -5,6 +5,7 @@
   "Alipay App Secret": "Alipay App Secret",
   "Doubao": "Doubao",
   "Mantle (Messages API)": "Mantle (Messages API)",
+  "pages/index/index": "pages/index/index",
   "Responses WebSocket": "Responses WebSocket",
   "SGLang": "SGLang",
   "WeChat App ID": "WeChat App ID",
@@ -15,6 +16,5 @@
   "Xunhupay Alipay": "Xunhupay Alipay",
   "Xunhupay WeChat": "Xunhupay WeChat",
   "Zhipu GLM": "Zhipu GLM",
-  "pages/index/index": "pages/index/index",
   "虎皮椒": "Hupijiao"
 }
