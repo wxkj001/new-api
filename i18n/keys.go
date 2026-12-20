@@ -53,10 +53,11 @@ const (
 	MsgRelayRequestRejected              = "relay.request_rejected"
 	MsgRelayRequestPluginFailed          = "relay.request_plugin_failed"
 	MsgRelayResponseRejected             = "relay.response_rejected"
+	MsgWeChatMpLoginNotEnabled           = "wechat_mp.login_not_enabled"
+	MsgWeChatMpLoginGenerateQRError      = "wechat_mp.generate_qr_error"
+	MsgWeChatMpLoginBusy                 = "wechat_mp.login_busy"
 
-	MsgWeChatMpLoginNotEnabled      = "wechat_mp.login_not_enabled"
-	MsgWeChatMpLoginGenerateQRError = "wechat_mp.generate_qr_error"
-	MsgWeChatMpLoginBusy            = "wechat_mp.login_busy"
+	MsgRelayUpstreamNoOutput = "relay.upstream_no_output"
 )
 
 // Emails and the name of the token created at registration, in the
