@@ -128,6 +128,7 @@ function PluginCardComponent({
         <PluginPartsBadges
           task={kind !== 'task' && parts.task}
           provider={kind !== 'provider' && parts.provider}
+          live={kind !== 'live' && parts.live}
           login={parts.login}
           transform={kind !== 'transform' && parts.transform}
         />

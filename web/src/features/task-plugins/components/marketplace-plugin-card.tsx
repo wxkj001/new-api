@@ -65,10 +65,15 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
   const description = resolveLocalizedText(plugin.description, i18n.language)
   const channelTypes = plugin.channelTypes ?? []
   const parts = resolvePluginParts({ ...plugin, meta: plugin })
-  const noChannelType = parts.provider ? t('Plugin') : t('Task Plugin')
+  const noChannelType = parts.provider
+    ? t('Plugin')
+    : parts.live && !parts.task
+      ? t('Live session')
+      : t('Task Plugin')
   const tags = {
     task: props.kind !== 'task' && parts.task,
     provider: props.kind !== 'provider' && parts.provider,
+    live: props.kind !== 'live' && parts.live,
     transform: props.kind !== 'transform' && parts.transform,
   }
   const latestEntry = findMarketplaceVersion(plugin, plugin.latest)
@@ -109,7 +114,7 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
       <PluginWebsiteLink website={plugin.website} />
       <MarketplaceAuthorLine plugin={plugin} />
 
-      {(tags.task || tags.provider || tags.transform) && (
+      {(tags.task || tags.provider || tags.live || tags.transform) && (
         <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
           <PluginPartsBadges {...tags} />
         </div>

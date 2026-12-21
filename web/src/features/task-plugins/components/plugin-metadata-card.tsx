@@ -22,8 +22,9 @@ import { CopyButton } from '@/components/copy-button'
 import { Badge } from '@/components/ui/badge'
 import { getChannelTypeLabel } from '@/features/channels/lib/channel-utils'
 
+import type { ResolvedPluginParts } from '../lib/plugin-parts'
 import { getPluginWebsite } from '../lib/plugin-website'
-import type { TaskPluginMeta, TaskPluginParts } from '../types'
+import type { TaskPluginMeta } from '../types'
 import { PluginEndpoints } from './plugin-endpoints'
 import { PluginModelList } from './plugin-model-list'
 import { PluginRelayRoutes } from './plugin-relay-routes'
@@ -36,7 +37,7 @@ type PluginMetadataCardProps = {
   skippedRoutes?: string[]
   /** The request processing stage hooks, in request order. */
   transformHooks?: string[] | null
-  parts: Required<TaskPluginParts>
+  parts: ResolvedPluginParts
 }
 
 export function PluginMetadataCard(props: PluginMetadataCardProps) {
@@ -44,8 +45,12 @@ export function PluginMetadataCard(props: PluginMetadataCardProps) {
   const models = props.meta.models ?? []
   const relay = props.meta.relay ?? []
   // A plugin that only processes requests has no channel, models or address.
-  const hasChannel = props.parts.task || props.parts.provider
-  const noChannelType = props.parts.provider ? t('Plugin') : t('Task Plugin')
+  const hasChannel = props.parts.task || props.parts.provider || props.parts.live
+  const noChannelType = props.parts.provider
+    ? t('Plugin')
+    : props.parts.live && !props.parts.task
+      ? t('Live session')
+      : t('Task Plugin')
   const fields = [
     { label: t('Sort priority'), value: String(props.meta.sortPriority ?? 0) },
     ...(props.parts.task

@@ -235,6 +235,8 @@ export type TaskPluginRecord = {
 export type TaskPluginParts = {
   task?: boolean
   provider?: boolean
+  /** The plugin manages realtime rooms for a channel. */
+  live_sessions?: boolean
   login?: boolean
   refresh?: boolean
   /** The plugin exports request processing stage hooks. */

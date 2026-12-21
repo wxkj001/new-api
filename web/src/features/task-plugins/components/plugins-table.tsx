@@ -282,10 +282,14 @@ export function PluginsTable(props: PluginsTableProps) {
                 </span>
               </span>
             )
-          } else if (parts.task || parts.provider) {
+          } else if (parts.task || parts.provider || parts.live) {
             channelType = (
               <span className='text-xs'>
-                {parts.provider ? t('Plugin') : t('Task Plugin')}
+                {parts.provider
+                  ? t('Plugin')
+                  : parts.live && !parts.task
+                    ? t('Live session')
+                    : t('Task Plugin')}
               </span>
             )
           }

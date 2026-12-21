@@ -12,26 +12,34 @@ import (
 //go:embed tasks
 var taskPlugins embed.FS
 
+//go:embed live
+var livePlugins embed.FS
+
 func init() {
-	entries, err := fs.ReadDir(taskPlugins, "tasks")
+	registerEmbeddedPlugins("task", taskPlugins, "tasks", Source)
+	registerEmbeddedPlugins("live", livePlugins, "live", LiveSource)
+}
+
+func registerEmbeddedPlugins(kind string, plugins embed.FS, root string, load func(string) (string, error)) {
+	entries, err := fs.ReadDir(plugins, root)
 	if err != nil {
-		panic(fmt.Sprintf("read embedded task plugins: %v", err))
+		panic(fmt.Sprintf("read embedded %s plugins: %v", kind, err))
 	}
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
 		}
 		key := entry.Name()
-		source, sourceErr := Source(key)
+		source, sourceErr := load(key)
 		if sourceErr != nil {
-			panic(fmt.Sprintf("read embedded task plugin %s: %v", key, sourceErr))
+			panic(fmt.Sprintf("read embedded %s plugin %s: %v", kind, key, sourceErr))
 		}
 		if _, registerErr := jsplugin.DefaultRegistry.RegisterFactory(source, jsplugin.Options{Key: key}); registerErr != nil {
-			panic(fmt.Sprintf("register embedded task plugin %s: %v", key, registerErr))
+			panic(fmt.Sprintf("register embedded %s plugin %s: %v", kind, key, registerErr))
 		}
 		if mediaType, data, ok := Icon(key); ok {
 			if iconErr := jsplugin.ValidateIconImage(mediaType, data); iconErr != nil {
-				panic(fmt.Sprintf("embedded task plugin %s icon: %v", key, iconErr))
+				panic(fmt.Sprintf("embedded %s plugin %s icon: %v", kind, key, iconErr))
 			}
 		}
 	}
@@ -40,6 +48,18 @@ func init() {
 // Source returns the embedded factory source for a task plugin key.
 func Source(key string) (string, error) {
 	source, err := taskPlugins.ReadFile("tasks/" + key + "/plugin.js")
+	if err != nil {
+		source, err = livePlugins.ReadFile("live/" + key + "/plugin.js")
+		if err != nil {
+			return "", err
+		}
+	}
+	return string(source), nil
+}
+
+// LiveSource returns the embedded factory source for a live session plugin key.
+func LiveSource(key string) (string, error) {
+	source, err := livePlugins.ReadFile("live/" + key + "/plugin.js")
 	if err != nil {
 		return "", err
 	}

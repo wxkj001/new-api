@@ -234,11 +234,11 @@ type taskPluginListItem struct {
 	taskPluginParts
 }
 
-// taskPluginParts tells a task part, a provider part, a request processing
-// part with its stage hooks and the credential hooks of a plugin apart, for
-// the channel form, the request plugin editor and the plugin pages.
+// taskPluginParts tells the task, live session, provider and request processing
+// parts apart for the channel form, the request plugin editor and plugin pages.
 type taskPluginParts struct {
 	Task           bool     `json:"task"`
+	LiveSessions   bool     `json:"live_sessions"`
 	Provider       bool     `json:"provider"`
 	Transform      bool     `json:"transform"`
 	TransformHooks []string `json:"transform_hooks"`
@@ -251,6 +251,7 @@ type taskPluginParts struct {
 func loadedTaskPluginParts(plugin *jsplugin.LoadedPlugin) taskPluginParts {
 	return taskPluginParts{
 		Task:           plugin.Meta.HasTaskPart(),
+		LiveSessions:   plugin.Meta.HasLiveSessionPart(),
 		Provider:       plugin.Meta.HasProviderPart(),
 		Transform:      plugin.Meta.HasTransformPart(),
 		TransformHooks: append([]string{}, plugin.TransformHooks()...),
@@ -270,7 +271,7 @@ func servedTaskPluginParts(meta jsplugin.Meta, served bool) taskPluginParts {
 	if plugin, ok := jsplugin.DefaultRegistry.Get(meta.Key); served && ok && plugin.Meta.Version == meta.Version {
 		return loadedTaskPluginParts(plugin)
 	}
-	return taskPluginParts{Task: meta.FetchMode != "", Provider: meta.HasProviderPart(),
+	return taskPluginParts{Task: meta.FetchMode != "", LiveSessions: meta.HasLiveSessionPart(), Provider: meta.HasProviderPart(),
 		Transform: meta.HasTransformPart(), TransformHooks: append([]string{}, meta.TransformHooks()...)}
 }
 
@@ -974,7 +975,7 @@ func GetTaskPluginOptions(c *gin.Context) {
 			}
 			parts := loadedTaskPluginParts(loaded)
 			if switchedOff {
-				parts.Task, parts.Provider, parts.Login, parts.Refresh = false, false, false, false
+				parts.Task, parts.Provider, parts.LiveSessions, parts.Login, parts.Refresh = false, false, false, false, false
 			}
 			seen[meta.Key] = true
 			hasIcon := false
@@ -1002,6 +1003,7 @@ func GetTaskPluginOptions(c *gin.Context) {
 				"configSchema":    meta.ConfigSchema,
 				"task":            parts.Task,
 				"provider":        parts.Provider,
+				"live_sessions":   parts.LiveSessions,
 				"transform":       parts.Transform,
 				"transform_hooks": parts.TransformHooks,
 				"samples":         append([]jsplugin.Sample{}, meta.Samples...),

@@ -414,16 +414,31 @@ const TRANSFORM_EXPORTS = [
   'report',
 ]
 
+const LIVE_SESSION_EXPORTS = [
+  'createRoom',
+  'issueClientAccess',
+  'updateCharacter',
+  'queryRoom',
+  'mapUsage',
+  'recordStopIntent',
+]
+
 /**
  * The parts a plugin source has, read the way the gateway reads them: a task
  * part when it exports buildSubmitRequest, a provider part when meta.relay
- * lists routes, and a request processing part when it exports a stage hook.
- * Returns null when the source cannot be read without running it, as when
- * it does not parse or code elsewhere may change meta.
+ * lists routes, a live session part when it exports every realtime room hook,
+ * and a request processing part when it exports a stage hook. Returns null
+ * when the source cannot be read without running it, as when it does not
+ * parse or code elsewhere may change meta.
  */
 export function readPluginSourceParts(
   source: string
-): { task: boolean; provider: boolean; transform: boolean } | null {
+): {
+  task: boolean
+  provider: boolean
+  live: boolean
+  transform: boolean
+} | null {
   if (pluginSourceByteLength(source) > MAX_PLUGIN_SOURCE_BYTES) return null
   const tree = javascriptLanguage.parser.parse(source)
   let unreadable = false
@@ -481,6 +496,7 @@ export function readPluginSourceParts(
   return {
     task: exported.has('buildSubmitRequest'),
     provider: relay,
+    live: LIVE_SESSION_EXPORTS.every((hook) => exported.has(hook)),
     transform: TRANSFORM_EXPORTS.some((hook) => exported.has(hook)),
   }
 }

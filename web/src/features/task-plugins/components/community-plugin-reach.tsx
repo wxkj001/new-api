@@ -61,12 +61,12 @@ export function CommunityPluginReach(props: CommunityPluginReachProps) {
     read?.preview
   )
   // Code that cannot be read may hold any part, so every line shows.
-  let parts = { task: true, provider: true, transform: true }
+  let parts = { task: true, provider: true, live: true, transform: true }
   if (read?.parts) parts = read.parts
   if (!read) parts = resolvePluginParts({ ...props.plugin, meta: props.plugin })
 
   const lines: string[] = []
-  if (parts.task || parts.provider) {
+  if (parts.task || parts.provider || parts.live) {
     lines.push(t('The keys and API addresses of the channels that use it'))
   }
   if (parts.transform) {

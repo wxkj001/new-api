@@ -338,27 +338,32 @@ test.each([
   [
     'a task plugin',
     'export const meta = {key: "a"}\nexport function buildSubmitRequest() {}',
-    { task: true, provider: false, transform: false },
+    { task: true, provider: false, live: false, transform: false },
   ],
   [
     'a provider plugin',
     'export const meta = {key: "a", relay: [{incoming_path: "/v1/chat"}]}',
-    { task: false, provider: true, transform: false },
+    { task: false, provider: true, live: false, transform: false },
   ],
   [
     'an empty relay list',
     'export const meta = {key: "a", relay: []}',
-    { task: false, provider: false, transform: false },
+    { task: false, provider: false, live: false, transform: false },
   ],
   [
     'a request processing plugin exporting a hook by name',
     'export const meta = {key: "a"}\nconst check = () => {}\nexport { check as request }',
-    { task: false, provider: false, transform: true },
+    { task: false, provider: false, live: false, transform: true },
   ],
   [
     'a renamed export that only looks like a hook',
     'export const meta = {key: "a"}\nconst request = () => {}\nexport { request as other }',
-    { task: false, provider: false, transform: false },
+    { task: false, provider: false, live: false, transform: false },
+  ],
+  [
+    'a live session plugin exporting every room hook',
+    'export const meta = {key: "a"}\nexport function createRoom() {}\nexport function issueClientAccess() {}\nexport function updateCharacter() {}\nexport function queryRoom() {}\nexport function mapUsage() {}\nexport function recordStopIntent() {}',
+    { task: false, provider: false, live: true, transform: false },
   ],
 ])('reads the parts of %s from its code', (_name, source, parts) => {
   expect(readPluginSourceParts(source)).toEqual(parts)

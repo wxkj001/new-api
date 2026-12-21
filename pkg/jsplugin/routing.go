@@ -522,10 +522,11 @@ func buildRoutingGenerationFromPlugins(effective map[string]*LoadedPlugin, numbe
 		plugin := effective[key]
 		generation.byKey[key] = plugin
 		generation.plugins = append(generation.plugins, plugin)
-		// The models of a plugin without a task part are its relay fallback
-		// list: ordinary models, not task models.
+		// A live session plugin declares the models it creates rooms for. Its
+		// models use the same usage-priced model index as task plugins so
+		// administrators can attach a usage expression to them.
 		taskModels := plugin.Meta.Models
-		if !plugin.Meta.HasTaskPart() {
+		if !plugin.Meta.HasTaskPart() && !plugin.Meta.HasLiveSessionPart() {
 			taskModels = nil
 		}
 		for _, model := range taskModels {

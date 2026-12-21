@@ -79,31 +79,35 @@ func (t *LocalizedText) UnmarshalJSON(data []byte) error {
 }
 
 type Meta struct {
-	RequiredCapabilities []string                    `json:"requiredCapabilities,omitempty"`
-	SubmitResponseTypes  []string                    `json:"submitResponseTypes,omitempty"`
-	SortPriority         int                         `json:"sortPriority,omitempty"`
-	Website              string                      `json:"website,omitempty"`
-	APIVersion           int                         `json:"apiVersion"`
-	Key                  string                      `json:"key"`
-	Name                 string                      `json:"name"`
-	NameI18n             LocalizedText               `json:"name_i18n,omitempty"` // the locales of a name given as an object; Name is its en text
-	Icon                 string                      `json:"icon,omitempty"`
-	Description          LocalizedText               `json:"description,omitempty"`
-	Version              string                      `json:"version"`
-	Author               AuthorMeta                  `json:"author"`
-	BaseURL              string                      `json:"baseUrl,omitempty"`
-	ChannelTypes         []int                       `json:"channelTypes,omitempty"`
-	Models               []string                    `json:"models"`
-	FetchMode            string                      `json:"fetchMode"`
-	AllowedHosts         []string                    `json:"allowedHosts"`
-	Upstreams            []string                    `json:"upstreams,omitempty"`
-	EarlyNativeError     bool                        `json:"earlyNativeError,omitempty"`
-	Routes               []Route                     `json:"routes"`
-	Protocols            []ProtocolClaim             `json:"protocols"`
-	UsageSchema          map[string]UsageFieldSchema `json:"usageSchema,omitempty"`
-	UsageExamples        []UsageExample              `json:"usageExamples,omitempty"`
-	UsageProfiles        []UsageProfile              `json:"usageProfiles,omitempty"`
-	Auth                 AuthMeta                    `json:"auth"`
+	RequiredCapabilities []string      `json:"requiredCapabilities,omitempty"`
+	SubmitResponseTypes  []string      `json:"submitResponseTypes,omitempty"`
+	SortPriority         int           `json:"sortPriority,omitempty"`
+	Website              string        `json:"website,omitempty"`
+	APIVersion           int           `json:"apiVersion"`
+	Key                  string        `json:"key"`
+	Name                 string        `json:"name"`
+	NameI18n             LocalizedText `json:"name_i18n,omitempty"` // the locales of a name given as an object; Name is its en text
+	Icon                 string        `json:"icon,omitempty"`
+	Description          LocalizedText `json:"description,omitempty"`
+	Version              string        `json:"version"`
+	Author               AuthorMeta    `json:"author"`
+	// LiveSessions declares the realtime session plugin part. Version 1 is
+	// the only supported contract. A live plugin exports the hooks listed by
+	// LiveSessionHooks and may omit task, provider and transform parts.
+	LiveSessions     int                         `json:"liveSessions,omitempty"`
+	BaseURL          string                      `json:"baseUrl,omitempty"`
+	ChannelTypes     []int                       `json:"channelTypes,omitempty"`
+	Models           []string                    `json:"models"`
+	FetchMode        string                      `json:"fetchMode"`
+	AllowedHosts     []string                    `json:"allowedHosts"`
+	Upstreams        []string                    `json:"upstreams,omitempty"`
+	EarlyNativeError bool                        `json:"earlyNativeError,omitempty"`
+	Routes           []Route                     `json:"routes"`
+	Protocols        []ProtocolClaim             `json:"protocols"`
+	UsageSchema      map[string]UsageFieldSchema `json:"usageSchema,omitempty"`
+	UsageExamples    []UsageExample              `json:"usageExamples,omitempty"`
+	UsageProfiles    []UsageProfile              `json:"usageProfiles,omitempty"`
+	Auth             AuthMeta                    `json:"auth"`
 	// Relay is the provider part: the Advanced Custom routes a type-61
 	// channel bound to the plugin serves.
 	Relay []dto.AdvancedCustomRoute `json:"relay,omitempty"`
@@ -170,6 +174,12 @@ func (m Meta) HasTaskPart() bool {
 // HasProviderPart reports whether the plugin declares relay routes.
 func (m Meta) HasProviderPart() bool {
 	return len(m.Relay) > 0
+}
+
+// HasLiveSessionPart reports whether the plugin serves realtime room
+// lifecycle hooks rather than a task, relay or request processing part.
+func (m Meta) HasLiveSessionPart() bool {
+	return m.LiveSessions > 0
 }
 
 // RelayConfig returns the relay routes as the Advanced Custom configuration
@@ -554,11 +564,14 @@ func CompilePlugin(source string, options Options) (*LoadedPlugin, error) {
 		}
 	}
 	if !engine.HasExport("buildSubmitRequest") {
-		if len(meta.Relay) == 0 && !meta.HasTransformPart() {
-			return nil, fmt.Errorf("plugin %s has no task part (export buildSubmitRequest), provider part (meta.relay) or request processing part (export ingress, request, outbound, egress, reply or report)", meta.Key)
+		if len(meta.Relay) == 0 && !meta.HasTransformPart() && !meta.HasLiveSessionPart() {
+			return nil, fmt.Errorf("plugin %s has no task part (export buildSubmitRequest), provider part (meta.relay), request processing part (export ingress, request, outbound, egress, reply or report) or live session part (meta.liveSessions)", meta.Key)
 		}
 		object, _ := value.(map[string]any)
 		for _, field := range taskOnlyMetaFields {
+			if meta.HasLiveSessionPart() && slices.Contains([]string{"usageSchema", "usageExamples", "usageProfiles"}, field) {
+				continue
+			}
 			if field == "routes" && meta.HasProviderPart() && len(meta.Routes) > 0 &&
 				!slices.ContainsFunc(meta.Routes, func(r Route) bool { return r.Type != RouteTypeRead }) {
 				continue
@@ -587,6 +600,9 @@ func CompilePlugin(source string, options Options) (*LoadedPlugin, error) {
 	if err = normalizeV1Meta(&meta); err != nil {
 		return nil, err
 	}
+	if meta.LiveSessions < 0 || meta.LiveSessions > LiveSessionsVersion {
+		return nil, fmt.Errorf("plugin %s meta liveSessions must be 1", meta.Key)
+	}
 	engine.key = meta.Key
 	engine.version = meta.Version
 	var requiredHooks []string
@@ -612,6 +628,17 @@ func CompilePlugin(source string, options Options) (*LoadedPlugin, error) {
 		}
 		if !has {
 			return nil, fmt.Errorf("plugin %s is missing required export %q", meta.Key, hook)
+		}
+	}
+	if meta.HasLiveSessionPart() {
+		for _, hook := range LiveSessionHooks {
+			has, hasErr := engine.HasCallablePath(context.Background(), hook)
+			if hasErr != nil {
+				return nil, hasErr
+			}
+			if !has {
+				return nil, fmt.Errorf("plugin %s live session part is missing required export %q", meta.Key, hook)
+			}
 		}
 	}
 	artifactHooks := make(map[string]bool, 2)
@@ -953,7 +980,7 @@ func (e *UnknownMetaFieldError) Error() string {
 // v1.schema.json.
 var metaFields = []string{
 	"requiredCapabilities", "submitResponseTypes", "sortPriority", "website", "apiVersion", "key", "name", "icon",
-	"description", "version", "author", "baseUrl", "channelTypes", "models", "fetchMode", "allowedHosts", "upstreams", "earlyNativeError",
+	"description", "version", "author", "liveSessions", "baseUrl", "channelTypes", "models", "fetchMode", "allowedHosts", "upstreams", "earlyNativeError",
 	"routes", "protocols", "usageSchema", "usageExamples", "usageProfiles", "auth", "relay", "configSchema", "optional",
 	"scope", "samples", "channelConfig", "keyHint",
 }
@@ -980,6 +1007,11 @@ func decodeMeta(value any) (Meta, error) {
 	}
 	if meta.Key, err = stringMetaField(object, "key"); err != nil {
 		return Meta{}, err
+	}
+	if _, present := object["liveSessions"]; present {
+		if meta.LiveSessions, err = integerMetaField(object, "liveSessions"); err != nil {
+			return Meta{}, err
+		}
 	}
 	if _, localized := object["name"].(map[string]any); localized {
 		if meta.NameI18n, err = localizedTextMetaField(object, "name", maxMetaNameRunes); err != nil {

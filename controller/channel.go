@@ -603,7 +603,7 @@ func validateChannel(channel *model.Channel, isAdd bool) error {
 		if !ok {
 			return fmt.Errorf("task plugin %q is not registered", pluginKey)
 		}
-		if !plugin.Meta.HasTaskPart() && !plugin.Meta.HasProviderPart() {
+		if !plugin.Meta.HasTaskPart() && !plugin.Meta.HasProviderPart() && !plugin.Meta.HasLiveSessionPart() {
 			return common.NewMessage("Plugin {{plugin}} only processes requests and cannot be a channel type", map[string]any{"plugin": pluginKey})
 		}
 		if channel.BaseURL == nil || strings.TrimSpace(*channel.BaseURL) == "" {

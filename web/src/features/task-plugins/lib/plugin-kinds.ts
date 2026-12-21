@@ -18,18 +18,19 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import z from 'zod'
 
-import type { TaskPluginParts } from '../types'
+import type { ResolvedPluginParts } from './plugin-parts'
 
 /**
  * The lists the plugins page splits plugins into, one per part. A plugin with
  * several parts is listed under each of them.
  */
-export const PLUGIN_KINDS = ['task', 'provider', 'transform'] as const
+export const PLUGIN_KINDS = ['task', 'provider', 'live', 'transform'] as const
 export type PluginKind = (typeof PLUGIN_KINDS)[number]
 
 export const PLUGIN_KIND_LABELS: Record<PluginKind, string> = {
   task: 'Task',
   provider: 'Channel',
+  live: 'Live session',
   transform: 'Request processing',
 }
 
@@ -38,11 +39,12 @@ export const taskPluginsSearchSchema = z.object({
 })
 
 export function countPluginKinds(
-  partsList: Required<TaskPluginParts>[]
+  partsList: ResolvedPluginParts[]
 ): Record<PluginKind, number> {
   const counts: Record<PluginKind, number> = {
     task: 0,
     provider: 0,
+    live: 0,
     transform: 0,
   }
   for (const parts of partsList) {

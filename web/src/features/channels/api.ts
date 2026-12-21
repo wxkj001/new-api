@@ -109,6 +109,8 @@ export type TaskPluginOption = {
   task?: boolean
   /** The plugin serves relay routes. */
   provider?: boolean
+  /** The plugin manages realtime rooms for its channel. */
+  live_sessions?: boolean
   /** The plugin logs in to get its credentials; task-only plugins can too. */
   login?: boolean
   refresh?: boolean
@@ -158,7 +160,10 @@ export async function getTaskPluginOptions(): Promise<TaskPluginOption[]> {
     data: TaskPluginOption[]
   }>('/api/task_plugin_options')
   return (requireServerSuccess(response.data).data ?? []).filter(
-    (option) => option.task !== false || option.provider === true
+    (option) =>
+      option.task !== false ||
+      option.provider === true ||
+      option.live_sessions === true
   )
 }
 

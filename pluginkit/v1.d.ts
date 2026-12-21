@@ -348,3 +348,40 @@ export interface ReportRecord {
 }
 /** Runs once per finished request (per response.create on a Responses WebSocket, per response.done in a Realtime session, and per task at its final state, from the instances that matched its submission), off the request path, for the plan's enabled global, group and last-attempt channel instances. Not a stage: the return value is ignored, and a throw, a timeout or a passed memory limit only writes a system log warning. Requests past the queue limits (256 requests, 64 MiB) are dropped. May call utils.fetch. */
 export declare function report(ctx: TransformContext, record: ReportRecord): void;
+
+/** Realtime session plugin part, version 1. */
+export interface Meta { liveSessions?: 1 }
+
+export interface LiveSessionContext {
+  baseUrl: string;
+  apiKey: string;
+  requestId?: string;
+  channel?: {id: number};
+  config?: Readonly<Record<string, JSONValue>>;
+}
+
+export interface LiveSessionImage {
+  mime_type: "image/png" | "image/jpeg" | "image/webp";
+  data_base64: string;
+}
+
+export interface LiveSessionRoomRequest {
+  prompt: string;
+  images?: readonly LiveSessionImage[];
+  resolution?: "720p" | "1080p";
+  enhance?: boolean;
+  moderation?: "strict" | "lenient" | "disabled";
+}
+
+/** Creates one provider room. client_access is sensitive and is returned directly to the host. */
+export declare function createRoom(ctx: LiveSessionContext, input: LiveSessionRoomRequest): JSONValue;
+/** Returns the current short-lived client connection bootstrap for an existing room. */
+export declare function issueClientAccess(ctx: LiveSessionContext, room: JSONValue): JSONValue;
+/** Returns the provider control message or fields needed for a character update. */
+export declare function updateCharacter(ctx: LiveSessionContext, room: JSONValue, input: LiveSessionRoomRequest): JSONValue;
+/** Reads provider room state. */
+export declare function queryRoom(ctx: LiveSessionContext, room: JSONValue): JSONValue;
+/** Converts a provider snapshot into billing facts. The host prices and charges them. */
+export declare function mapUsage(ctx: LiveSessionContext, snapshot: JSONValue): JSONValue;
+/** Records a stop intent. Provider media disconnection remains in the client. */
+export declare function recordStopIntent(ctx: LiveSessionContext, room: JSONValue, reason: string): JSONValue;

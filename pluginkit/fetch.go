@@ -53,6 +53,7 @@ const (
 	fetchTimeout                 = 15 * time.Second
 	maxFetchTimePerCall          = 30 * time.Second
 	MaxFetchBodyBytes            = 1 << 20
+	MaxLiveRoomRequestBodyBytes  = 32 << 20
 	maxFetchResponseBytes        = 4 << 20
 	maxFetchResponseBytesPerCall = 8 << 20
 	maxFetchURLBytes             = 64 << 10
@@ -64,7 +65,7 @@ type fetcherContextKey struct{}
 
 // postFetchHooks may POST through utils.fetch for credential exchanges,
 // scheduled account maintenance and calls to request processing services.
-var postFetchHooks = map[string]bool{"login": true, "refresh": true, "revoke": true, "exchangeKey": true, "scheduled": true, "ingress": true, "egress": true, ReplyHook: true, ReportHook: true}
+var postFetchHooks = map[string]bool{"login": true, "refresh": true, "revoke": true, "exchangeKey": true, "scheduled": true, "ingress": true, "egress": true, "createRoom": true, ReplyHook: true, ReportHook: true}
 
 // WithFetcher makes utils.fetch available to the hook called with ctx.
 func WithFetcher(ctx context.Context, fetcher Fetcher) context.Context {
@@ -111,7 +112,11 @@ func (c *runtimeCall) fetch(r *moejs.Realm, argument moejs.Value) (moejs.Value, 
 	if c.fetcher == nil {
 		return moejs.Undefined(), fmt.Errorf("utils.fetch is not available in %s", c.hook)
 	}
-	request, host, wantBytes, err := fetchRequest(r, argument, postFetchHooks[c.hook])
+	bodyLimit := MaxFetchBodyBytes
+	if c.hook == "createRoom" {
+		bodyLimit = MaxLiveRoomRequestBodyBytes
+	}
+	request, host, wantBytes, err := fetchRequest(r, argument, postFetchHooks[c.hook], bodyLimit)
 	if err != nil {
 		return moejs.Undefined(), err
 	}
@@ -215,7 +220,7 @@ func (c *runtimeCall) fetch(r *moejs.Realm, argument moejs.Value) (moejs.Value, 
 // responseType?}, plus body when allowPost is set. wantBytes is a
 // responseType of "bytes": the body is returned as an ArrayBuffer instead of
 // parsed JSON or text.
-func fetchRequest(r *moejs.Realm, argument moejs.Value, allowPost bool) (request FetchRequest, host string, wantBytes bool, err error) {
+func fetchRequest(r *moejs.Realm, argument moejs.Value, allowPost bool, maxBodyBytes int) (request FetchRequest, host string, wantBytes bool, err error) {
 	if !argument.IsObject() {
 		return FetchRequest{}, "", false, r.TypeError("utils.fetch request must be an object")
 	}
@@ -293,8 +298,8 @@ func fetchRequest(r *moejs.Realm, argument moejs.Value, allowPost bool) (request
 			return FetchRequest{}, "", false, r.TypeError("utils.fetch body requires method POST")
 		}
 	case request.Method == http.MethodPost && allowPost:
-		if len(request.Body) > MaxFetchBodyBytes {
-			return FetchRequest{}, "", false, r.TypeError("utils.fetch body exceeds %d bytes", MaxFetchBodyBytes)
+		if len(request.Body) > maxBodyBytes {
+			return FetchRequest{}, "", false, r.TypeError("utils.fetch body exceeds %d bytes", maxBodyBytes)
 		}
 	case allowPost:
 		return FetchRequest{}, "", false, r.TypeError("utils.fetch supports only GET, HEAD and POST")

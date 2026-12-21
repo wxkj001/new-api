@@ -64,7 +64,11 @@ export function TaskPluginChannelBadge(props: { pluginKey?: string }) {
   const { t } = useTranslation()
   const plugin = useTaskPluginOption(props.pluginKey)
   // Plugins that serve relay routes are not only task plugins.
-  const kind = plugin?.provider ? t('Plugin') : t('Task Plugin')
+  const kind = plugin?.provider
+    ? t('Plugin')
+    : plugin?.live_sessions && plugin?.task === false
+      ? t('Live session')
+      : t('Task Plugin')
   const label = plugin?.name || props.pluginKey || kind
   const iconInput =
     plugin ?? (props.pluginKey ? { key: props.pluginKey } : undefined)

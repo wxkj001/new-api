@@ -124,9 +124,11 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
   const detail = detailQuery.data
   const versions = versionsQuery.data ?? []
   const parts = resolvePluginParts(detail ?? props.plugin)
-  // A provider-only plugin has no billing parameters or task sandbox.
+  // A provider-only plugin has no billing parameters or task sandbox; live
+  // session plugins price their usage facts, so billing still applies.
   const tab =
-    !parts.task && (activeTab === 'billing' || activeTab === 'sandbox')
+    (activeTab === 'billing' && !parts.task && !parts.live) ||
+    (activeTab === 'sandbox' && !parts.task)
       ? 'overview'
       : activeTab
   const description = resolveLocalizedText(
@@ -221,10 +223,11 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
             {detail?.meta.version ?? props.plugin.meta.version}
           </Badge>
         </div>
-        {(parts.provider || parts.login || parts.transform) && (
+        {(parts.provider || parts.live || parts.login || parts.transform) && (
           <div className='flex flex-wrap items-center gap-1.5'>
             <PluginPartsBadges
               provider={parts.provider}
+              live={parts.live}
               login={parts.login}
               transform={parts.transform}
             />
@@ -249,7 +252,7 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
             aria-label={t('Plugin details')}
           >
             <TabsTrigger value='overview'>{t('Overview')}</TabsTrigger>
-            {parts.task && (
+            {(parts.task || parts.live) && (
               <TabsTrigger value='billing'>
                 {t('Billing parameters')}
               </TabsTrigger>
